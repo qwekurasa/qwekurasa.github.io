@@ -574,6 +574,27 @@ window.CUSTOM=[
   "logo": "img/mwxlrpu6/0c21c856-5fa9-4d4c-ad33-db1dc332415e.png",
   "shots": [],
   "features": []
+ },
+ {
+  "id": "mx0uq1zz",
+  "name": "trade bot - market cs:go",
+  "type": "",
+  "created": "",
+  "stack": "",
+  "platforms": "",
+  "link": "",
+  "pwa": "",
+  "device": "phone",
+  "folder": "1",
+  "description": "",
+  "descriptionHeading": "",
+  "section": "design",
+  "backgroundColor": "#9e9e9e",
+  "textColor": "#454545",
+  "gallery": [],
+  "logo": "img/mx0uq1zz/1328d480-034b-41ed-8427-430b6ada35c3.png",
+  "shots": [],
+  "features": []
  }
 ];
 window.CATS=[];
