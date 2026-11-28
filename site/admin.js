@@ -15,12 +15,25 @@ function checkUploadSize(file){
 const isVideo=item=>item.blob?.type==='video/mp4'||/\.mp4$/i.test(item.src||'');
 
 async function github(endpoint,{method='GET',body,credential=token}={}){
-  const response=await fetch('https://api.github.com'+endpoint,{
+  const options={
     method,cache:'no-store',credentials:'omit',redirect:'error',
     headers:{Authorization:'Bearer '+credential,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
     body:body===undefined?undefined:JSON.stringify(body)
+  };
+  let response;
+  for(let attempt=0;attempt<2;attempt++){
+    try{response=await fetch('https://api.github.com'+endpoint,options);}
+    catch(error){
+      if(method==='GET'&&attempt===0)continue;
+      throw Object.assign(new Error('Связь с GitHub прервалась.'),{connectionLost:true,cause:error});
+    }
+    if(method==='GET'&&attempt===0&&[502,503,504].includes(response.status))continue;
+    break;
+  }
+  const result=await response.json().catch(error=>{
+    if(response.ok)throw Object.assign(new Error('Ответ GitHub прервался.'),{connectionLost:true,cause:error});
+    return {};
   });
-  const result=await response.json().catch(()=>({}));
   if(!response.ok){
     if(response.status===401)throw new Error('Токен GitHub недействителен или истёк.');
     const message=response.status===403?'GitHub отклонил '+method+' '+endpoint.split('?')[0]+'. '+(result.message||'Проверьте доступ к qwekurasa.github.io и право Contents → Read and write.'):result.message||'Ошибка GitHub '+response.status;
@@ -410,31 +423,54 @@ async function gitBlobSha(blob){
   return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 
-async function saveWithContentsApi(projectFile,media){
+const transientWriteError=error=>error.connectionLost||[502,503,504].includes(error.status);
+
+async function remoteFile(endpoint){
+  try{return await github(endpoint);}
+  catch(error){if(error.status!==404)throw error;return null;}
+}
+
+async function writeContents(endpoint,body,expectedSha){
+  const write=()=>github(endpoint,{method:'PUT',body});
+  try{return (await write()).content.sha;}
+  catch(error){
+    if(!transientWriteError(error))throw error;
+    const existing=await remoteFile(endpoint);
+    if(existing?.sha===expectedSha)return expectedSha;
+    if(existing?.sha!==body.sha)throw new Error('Файл в GitHub изменился во время публикации.');
+    return (await write()).content.sha;
+  }
+}
+
+async function saveWithContentsApi(projectFile,projectSha,media){
   const contentsApi=githubRepo+'/contents/';
-  for(const file of media){
+  for(const [index,file] of media.entries()){
     if(file.uploaded)continue;
+    $('#bmsg').textContent=`Загрузка файла ${index+1} из ${media.length}…`;
     const endpoint=contentsApi+'site/'+file.path;
-    try{
-      const existing=await github(endpoint);
+    const existing=await remoteFile(endpoint);
+    if(existing){
       if(existing.sha!==file.sha)throw new Error('Файл уже существует: '+file.path);
-    }catch(error){
-      if(error.status!==404)throw error;
-      await github(endpoint,{method:'PUT',body:{branch:'main',message:'Админка: загрузка файла',content:file.contents}});
+    }else{
+      await writeContents(endpoint,{branch:'main',message:'Админка: загрузка файла',content:file.contents},file.sha);
     }
     file.uploaded=true;
   }
-  const result=await github(contentsApi+projectsPath,{method:'PUT',body:{
+  $('#bmsg').textContent='Сохранение проектов в GitHub…';
+  savedProjectsSha=await writeContents(contentsApi+projectsPath,{
     branch:'main',message:'Админка: обновление проектов',sha:savedProjectsSha,content:projectFile
-  }});
-  savedProjectsSha=result.content.sha;
+  },projectSha);
 }
 
 async function commitProjects(projects,files){
+  const content='window.CUSTOM='+JSON.stringify(projects,null,1)+';\nwindow.CATS='+JSON.stringify(cats)+';\n';
+  const contentBlob=new Blob([content]);
+  const newProjectsSha=await gitBlobSha(contentBlob);
   const ref=await github(githubRepo+'/git/ref/heads/main');
   const head=ref.object.sha;
   const currentFile=await github(githubRepo+'/contents/'+projectsPath+'?ref='+head);
   if(currentFile.sha!==savedProjectsSha){
+    if(currentFile.sha===newProjectsSha){savedProjectsSha=newProjectsSha;return;}
     draftConflict=true;
     throw new Error('Проекты обновились в GitHub. Сбрось устаревший черновик, чтобы загрузить последние версии.');
   }
@@ -442,14 +478,11 @@ async function commitProjects(projects,files){
   const pathsInUse=new Set(projects.flatMap(project=>[project.logo,...project.shots.map(shot=>shot.src),...project.gallery.map(item=>item.src)]));
   const deletions=[...new Set(removed)].filter(path=>mediaPath.test(path)&&!pathsInUse.has(path)&&!files.some(file=>file.path===path));
   const media=files.filter(file=>pathsInUse.has(file.path));
-  const content='window.CUSTOM='+JSON.stringify(projects,null,1)+';\nwindow.CATS='+JSON.stringify(cats)+';\n';
-  const contentBlob=new Blob([content]);
   const projectFile=await b64(contentBlob);
   if((!media.length&&!deletions.length)||media.reduce((size,file)=>size+file.contents.length,0)>8_000_000){
-    await saveWithContentsApi(projectFile,media);
+    await saveWithContentsApi(projectFile,newProjectsSha,media);
     return;
   }
-  const newProjectsSha=await gitBlobSha(contentBlob);
   let result;
   try{
     result=await github('/graphql',{method:'POST',body:{
@@ -467,11 +500,16 @@ async function commitProjects(projects,files){
       }}
     }});
   }catch(error){
-    if(error.status!==403)throw error;
+    if(error.status!==403&&error.status!==413&&!transientWriteError(error))throw error;
+    if(transientWriteError(error)){
+      const latest=await github(githubRepo+'/contents/'+projectsPath);
+      if(latest.sha===newProjectsSha){savedProjectsSha=newProjectsSha;return;}
+      if(latest.sha!==savedProjectsSha)throw new Error('Проекты в GitHub изменились во время публикации.');
+    }
   }
   if(!result||result.errors?.some(error=>error.type==='FORBIDDEN'||error.type==='INSUFFICIENT_SCOPES')){
     // Publish the data last so the live portfolio always references uploaded files.
-    await saveWithContentsApi(projectFile,media);
+    await saveWithContentsApi(projectFile,newProjectsSha,media);
     return;
   }
   if(!result.data?.createCommitOnBranch?.commit?.oid)throw new Error(result.errors?.[0]?.message||'GitHub не сохранил изменения.');
@@ -493,7 +531,11 @@ async function publish(){if(busy||!dirty||draftConflict||$('#save-token').disabl
     removed=[];pending=[];dirty=false;draftBase=savedProjectsSha;draftSaved=true;
     await window.AdminDevice.forgetDraft().catch(()=>{});
     $('#bmsg').textContent='Сохранено. GitHub Pages публикует обновление.';setTimeout(()=>{if(!dirty)$('#bar').hidden=true},6000);render()}
-  catch(e){showDraftStatus();$('#bmsg').textContent='Ошибка: '+e.message}
+  catch(e){
+    const step=$('#bmsg').textContent.replace(/…$/,'');
+    showDraftStatus();
+    $('#bmsg').textContent=e.connectionLost?step+' — связь с GitHub прервалась. '+(draftSaved?'Черновик сохранён. ':'')+'Можно нажать «Опубликовать» ещё раз.':'Ошибка: '+e.message;
+  }
   finally{$('#app').inert=false;busy=false}}
 $('#publish').onclick=publish;
 $('#discard-draft').onclick=async()=>{
