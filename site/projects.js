@@ -583,7 +583,7 @@ window.CUSTOM=[
   "descriptionHeading": "Автоматизация конкуренции на площадке market cs:gop",
   "section": "design",
   "backgroundColor": "#b0b0b0",
-  "textColor": "#ffffff",
+  "textColor": "#2e2e2e",
   "gallery": [],
   "logo": "img/mx0uq1zz/1328d480-034b-41ed-8427-430b6ada35c3.png",
   "shots": [],
