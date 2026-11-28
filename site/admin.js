@@ -8,6 +8,10 @@ const esc=v=>String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&g
 const githubRepo='/repos/qwekurasa/qwekurasa.github.io';
 const projectsPath='site/projects.js';
 const mediaPath=/^img\/[a-z0-9_-]+\/[a-z0-9_.-]+\.(webp|jpe?g|png|gif|mp4)$/i;
+const maxUploadSize=20_000_000;
+function checkUploadSize(file){
+  if(file.size>maxUploadSize)throw new Error('«'+file.name+'» превышает лимит 20 МБ.');
+}
 const isVideo=item=>item.blob?.type==='video/mp4'||/\.mp4$/i.test(item.src||'');
 
 async function github(endpoint,{method='GET',body,credential=token}={}){
@@ -192,7 +196,7 @@ function syncSection(){
   $('#gallery-title').textContent=design?'Карусель проекта':'Галерея проекта';
   $('#gallery-label').textContent=design?'+ Добавить фото / GIF / MP4':'+ Добавить фото / GIF';
   $('#galleryFiles').accept='image/png,image/jpeg,image/webp,image/gif'+(design?',video/mp4,.mp4':'');
-  $('#gallery-note').textContent=(design?'Карусель поддерживает MP4 до 12 МБ. ':'До пяти фото и GIF в ряд. Ширина зависит от пропорций файла. ')+ 'PNG, JPG, WebP и GIF. До 60 файлов, GIF зацикливаются и могут весить до 3 МБ.';
+  $('#gallery-note').textContent=(design?'PNG, JPG, WebP, GIF и MP4. ':'PNG, JPG, WebP и GIF. До пяти файлов в ряд. ')+'До 60 файлов, каждый до 20 МБ.';
 }
 const colorFields=[
   {key:'backgroundColor',label:'Фон проекта',fallback:'#000000'},
@@ -226,6 +230,7 @@ function open(i){edit={i,shots:(i==null?[]:list[i].shots||[]).map(s=>({...s})),f
   loadProjectColors(p);
   $('#f-section').value=sectionOf(p);$('#project-details').open=false;syncSection();
   $('#galleryStatus').textContent='';
+  $('#shotsStatus').textContent='';
   edit.logo=typeof p.logo==='string'?{src:p.logo}:p.logo||null;
   $('#logo-file').value='';setLogoStatus('');drawLogo();
   $('#ftitle').textContent=i==null?'Project Editor · новый':'Project Editor · '+p.name;$('#del').hidden=i==null;
@@ -234,7 +239,8 @@ function open(i){edit={i,shots:(i==null?[]:list[i].shots||[]).map(s=>({...s})),f
 $('#add').onclick=()=>open(null);
 $('#cancel').onclick=()=>{if(edit.logo?.preview&&!edit.logo.saved)URL.revokeObjectURL(edit.logo.preview);edit=null;$('#form').hidden=true};
 
-let logoLoading=false;
+let logoLoading=false,shotsLoading=false;
+const mediaLoading=()=>logoLoading||galleryLoading||shotsLoading;
 const logoSource=logo=>typeof logo==='string'?logo:logo?.src||'';
 function setLogoStatus(message){
   const status=$('#logo-status');
@@ -264,6 +270,7 @@ $('#logo-file').onchange=async event=>{
   const type=file.type||(/\.svg$/i.test(file.name)?'image/svg+xml':/\.png$/i.test(file.name)?'image/png':/\.jpe?g$/i.test(file.name)?'image/jpeg':'');
   let url;
   try{
+    checkUploadSize(file);
     if(!['image/svg+xml','image/png','image/jpeg'].includes(type))throw new Error('Выберите SVG, PNG или JPG.');
     // Decode as an image, then store a small, transparent PNG on the site.
     url=URL.createObjectURL(file.slice(0,file.size,type));
@@ -280,7 +287,7 @@ $('#logo-file').onchange=async event=>{
     replaceLogo({blob,preview:URL.createObjectURL(blob)});
     setLogoStatus('Логотип готов к сохранению.');
   }catch(error){if(edit===current)setLogoStatus(error.message);}
-  finally{if(url)URL.revokeObjectURL(url);logoLoading=false;$('#done').disabled=galleryLoading;}
+  finally{if(url)URL.revokeObjectURL(url);logoLoading=false;$('#done').disabled=mediaLoading();}
 };
 
 function drawShots(){$('#shots').innerHTML=edit.shots.map((s,k)=>`<div class="item"><img src="${s.preview||'/'+esc(s.src)}" alt="">
@@ -302,7 +309,7 @@ $('#gallery').onclick=e=>{const b=e.target.closest('button');if(!b)return;const 
 async function prepareGalleryFile(file,allowVideo){
   if(/\.mp4$/i.test(file.name)||file.type==='video/mp4'){
     if(!allowVideo)throw new Error('MP4 можно добавить в разделе «Графический дизайн».');
-    if(file.size>12_000_000)throw new Error('MP4 должен весить не больше 12 МБ.');
+    checkUploadSize(file);
     const blob=file.type==='video/mp4'?file:new Blob([file],{type:'video/mp4'});
     const preview=URL.createObjectURL(blob),video=document.createElement('video');
     try{
@@ -332,7 +339,7 @@ $('#galleryFiles').onchange=async e=>{const current=edit,files=[...e.target.file
     if(edit!==current){URL.revokeObjectURL(item.preview);break;}
     current.gallery.push({...item,alt:'',file:0});drawGallery()}
     $('#galleryStatus').textContent='Файлы добавлены. Сохрани проект в черновик.';
-  }catch(err){$('#galleryStatus').textContent='Ошибка: '+err.message}finally{galleryLoading=false;$('#done').disabled=logoLoading}};
+  }catch(err){$('#galleryStatus').textContent='Ошибка: '+err.message}finally{galleryLoading=false;$('#done').disabled=mediaLoading()}};
 function drawFeats(){$('#feats').innerHTML=edit.feats.map((f,k)=>`<div class="item f"><div><input data-k="${k}" data-f="h" placeholder="Название, например «Импорт выписки»" value="${esc(f.h)}">
   <textarea data-k="${k}" data-f="p" placeholder="Короткое описание" style="min-height:52px;margin-bottom:6px">${esc(f.p)}</textarea>
   <textarea data-k="${k}" data-f="ul" placeholder="Пункты списка — каждый с новой строки (необязательно)" style="min-height:52px">${esc(f.ul)}</textarea>
@@ -341,15 +348,41 @@ $('#feats').oninput=e=>{const t=e.target;if(t.dataset.f)edit.feats[t.dataset.k][
 $('#feats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,S=edit.feats;
   if(b.dataset.a==='rm')S.splice(k,1);else{const j=b.dataset.a==='up'?k-1:k+1;[S[k],S[j]]=[S[j],S[k]]}drawFeats()};
 $('#addF').onclick=()=>{edit.feats.push({h:'',p:'',ul:''});drawFeats()};
-$('#files').onchange=async e=>{for(const f of e.target.files){const blob=await shrink(f);edit.shots.push({blob,preview:URL.createObjectURL(blob),h:'',p:''})}e.target.value='';drawShots()};
+$('#files').onchange=async e=>{
+  const current=edit,files=[...e.target.files],status=$('#shotsStatus');
+  e.target.value='';
+  if(!current||shotsLoading)return;
+  shotsLoading=true;
+  $('#done').disabled=true;
+  status.textContent='';
+  try{
+    for(const file of files){
+      const blob=await shrink(file);
+      if(edit!==current)return;
+      current.shots.push({blob,preview:URL.createObjectURL(blob),h:'',p:''});
+      drawShots();
+    }
+  }catch(error){if(edit===current)status.textContent=error.message;}
+  finally{shotsLoading=false;$('#done').disabled=mediaLoading();}
+};
 
-// Фото до 3 МБ сохраняются без перекодирования.
-async function shrink(f){if(f.type==='image/gif'){if(f.size>3e6)throw new Error('GIF должен быть не больше 3 МБ');const looped=await window.GalleryMedia.loopGif(f);if(looped.size>3e6)throw new Error('GIF должен быть не больше 3 МБ');return looped;}if(f.size<=3e6&&/^image\/(jpeg|png|webp|gif)$/.test(f.type))return f;
-  const bm=await createImageBitmap(f),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
-  for(const q of[.95,.9,.85,.75]){const b=await new Promise(res=>c.toBlob(res,'image/webp',q));if(b.size<=3e6)return b}
-  return new Promise(res=>c.toBlob(res,'image/webp',.7))}
+async function shrink(file){
+  checkUploadSize(file);
+  if(file.type==='image/gif')return window.GalleryMedia.loopGif(file);
+  if(/^image\/(jpeg|png|webp)$/.test(file.type))return file;
+  const image=await createImageBitmap(file),canvas=document.createElement('canvas');
+  canvas.width=image.width;
+  canvas.height=image.height;
+  canvas.getContext('2d').drawImage(image,0,0);
+  image.close();
+  for(const quality of [.95,.9,.85,.75,.7]){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+    if(blob&&blob.size<=maxUploadSize)return blob;
+  }
+  throw new Error('Не удалось подготовить «'+file.name+'» размером до 20 МБ.');
+}
 
-$('#done').onclick=()=>{if(galleryLoading||logoLoading)return;const name=$('#f-name').value.trim();if(!name){$('#f-name').focus();return}
+$('#done').onclick=()=>{if(mediaLoading())return;const name=$('#f-name').value.trim();if(!name){$('#f-name').focus();return}
   const old=edit.i==null?null:list[edit.i],p={id:old?.id||Date.now().toString(36)};F.forEach(k=>p[k]=$('#f-'+k).value.trim());if(p.type==='+')p.type='';
   for(const {key,enabled,picker} of colorFields)if(enabled.checked)p[key]=picker.value;
   (old?.shots||[]).forEach(s=>{if(!edit.shots.some(n=>n.src===s.src))removed.push(s.src)});
