@@ -584,7 +584,29 @@ window.CUSTOM=[
   "section": "design",
   "backgroundColor": "#b0b0b0",
   "textColor": "#2e2e2e",
-  "gallery": [],
+  "gallery": [
+   {
+    "src": "img/mx0uq1zz/f320f141-c56c-4b2c-be6c-3ef6530099e9.gif",
+    "alt": "",
+    "file": 0,
+    "width": 1440,
+    "height": 1080
+   },
+   {
+    "src": "img/mx0uq1zz/43aab03b-40ca-460d-b129-bb92efc75a45.gif",
+    "alt": "",
+    "file": 0,
+    "width": 1440,
+    "height": 1080
+   },
+   {
+    "src": "img/mx0uq1zz/b530193d-897d-4efa-961f-cd6576196776.gif",
+    "alt": "",
+    "file": 0,
+    "width": 1440,
+    "height": 1080
+   }
+  ],
   "logo": "img/mx0uq1zz/1328d480-034b-41ed-8427-430b6ada35c3.png",
   "shots": [],
   "features": []
