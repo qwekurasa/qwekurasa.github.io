@@ -75,10 +75,13 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 .admin-group-title{padding:9px 16px;margin:0;background:#1c1c1e;color:#e5e5ea;font-size:13px}
 .project-colors{margin:0;padding:10px 12px 0;border:1px solid #fff2;border-radius:5px}
 .project-colors legend{padding:0 5px;color:var(--mute);font-size:12px}
-.project-color-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px 12px}
-.project-color-options label{margin:0 0 10px;display:flex;align-items:center;gap:8px;color:#e5e5ea;font-size:12px}
+.project-color-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;padding-bottom:10px}
+.project-color-field{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:6px}
+.project-color-field label{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:8px;color:#e5e5ea;font-size:12px}
 .project-color-options input[type=checkbox]{width:auto;margin:0}
 .project-color-options input[type=color]{width:30px;height:26px;padding:2px;flex:none}
+.project-color-field .hex-color{min-width:0;height:26px;padding:3px 6px;font:12px ui-monospace,monospace}
+.project-color-field .hex-color:invalid{border-color:var(--bad)}
 .project-color-options input:disabled{opacity:.4}
 .logo-picker{margin:0 0 14px}
 .logo-picker input{width:auto;max-width:100%}
@@ -168,6 +171,6 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 <script src="gallery-media.js?v=2"></script>
 <script src="project-sections.js?v=2"></script>
 <script src="admin-device.js?v=2"></script>
-<script src="admin.js?v=8"></script>
+<script src="admin.js?v=9"></script>
 </body>
 </html>

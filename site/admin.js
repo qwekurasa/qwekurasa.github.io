@@ -217,23 +217,45 @@ const colorFields=[
   {key:'titleColor',label:'Название проекта',fallback:'#dddde2'},
   {key:'descriptionColor',label:'Описание',fallback:'#94949a'},
 ].map(({key,label,fallback})=>{
-  const row=document.createElement('label');
+  const field=document.createElement('div'),row=document.createElement('label');
+  field.className='project-color-field';
   const enabled=document.createElement('input');
   enabled.type='checkbox';
   enabled.setAttribute('aria-label','Задать цвет: '+label);
   const picker=document.createElement('input');
   picker.type='color';
   picker.setAttribute('aria-label','Цвет: '+label);
-  enabled.onchange=()=>{picker.disabled=!enabled.checked;};
-  row.append(enabled,picker,label);
-  $('#project-colors').append(row);
-  return {key,fallback,enabled,picker};
+  const hex=document.createElement('input');
+  hex.type='text';
+  hex.className='hex-color';
+  hex.autocomplete='off';
+  hex.spellcheck=false;
+  hex.placeholder='#112233';
+  hex.setAttribute('aria-label','HEX-код: '+label);
+  enabled.onchange=()=>{picker.disabled=hex.disabled=!enabled.checked;};
+  picker.oninput=()=>{
+    hex.value=picker.value;
+    hex.setCustomValidity('');
+  };
+  hex.oninput=()=>{
+    const value=hex.value.trim().replace(/^#/,'').toLowerCase();
+    const color=/^[0-9a-f]{6}$/.test(value)?value:/^[0-9a-f]{3}$/.test(value)?value.replace(/./g,char=>char+char):'';
+    hex.setCustomValidity(color?'':'Введите HEX-код, например #123ABC или #ABC.');
+    if(color)picker.value='#'+color;
+  };
+  hex.onblur=()=>{if(hex.validity.valid)hex.value=picker.value;};
+  row.append(enabled,label);
+  field.append(row,picker,hex);
+  $('#project-colors').append(field);
+  return {key,fallback,enabled,picker,hex};
 });
 function loadProjectColors(project){
-  for(const {key,fallback,enabled,picker} of colorFields){
+  for(const {key,fallback,enabled,picker,hex} of colorFields){
     enabled.checked=/^#[0-9a-f]{6}$/i.test(project[key]||'');
     picker.value=enabled.checked?project[key]:fallback;
-    picker.disabled=!enabled.checked;
+    picker.disabled=hex.disabled=!enabled.checked;
+    hex.value=picker.value;
+    hex.setCustomValidity('');
   }
 }
 $('#f-section').onchange=syncSection;
@@ -397,7 +419,11 @@ async function shrink(file){
 
 $('#done').onclick=()=>{if(mediaLoading())return;const name=$('#f-name').value.trim();if(!name){$('#f-name').focus();return}
   const old=edit.i==null?null:list[edit.i],p={id:old?.id||Date.now().toString(36)};F.forEach(k=>p[k]=$('#f-'+k).value.trim());if(p.type==='+')p.type='';
-  for(const {key,enabled,picker} of colorFields)if(enabled.checked)p[key]=picker.value;
+  for(const {key,enabled,picker,hex} of colorFields){
+    if(!enabled.checked)continue;
+    if(!hex.reportValidity())return;
+    p[key]=picker.value;
+  }
   (old?.shots||[]).forEach(s=>{if(!edit.shots.some(n=>n.src===s.src))removed.push(s.src)});
   (old?.gallery||[]).forEach(s=>{if(!edit.gallery.some(n=>n.src===s.src))removed.push(s.src)});p.gallery=edit.gallery;
   const previousLogo=logoSource(old?.logo);
