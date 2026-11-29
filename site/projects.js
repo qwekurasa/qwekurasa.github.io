@@ -681,6 +681,95 @@ window.CUSTOM=[
   "logo": "img/mx1hozo2/5c456d3d-2051-4062-b9c9-61e167f8ebc2.png",
   "shots": [],
   "features": []
+ },
+ {
+  "id": "mx29ywlq",
+  "name": "branding p.3",
+  "type": "",
+  "created": "",
+  "stack": "",
+  "platforms": "",
+  "link": "",
+  "pwa": "",
+  "device": "phone",
+  "folder": "1",
+  "description": "Айдентика ботанической парфюмерии.\nВ основу айдентики я положил жизненный цикл цветка. Для каждого из четырёх ароматов разработал свой цвет и рисунок, от закрытого бутона до увядающего цветка. Общая типографика и арочные рамки объединили упаковки в одну серию.\n\nЯ продумал, как человек знакомится с ароматом при открытии коробки. Внутри разместил описание нот и историю бренда, а для флакона спроектировал картонное крепление. Затем показал, как упаковка работает в объёме и в движении, с помощью 3D-визуализаций и анимации.",
+  "descriptionHeading": "petalapse",
+  "section": "llm",
+  "gallery": [
+   {
+    "src": "img/mx29ywlq/5ea7269d-5e52-4c69-a28f-1c06bcde0e4a.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   },
+   {
+    "src": "img/mx29ywlq/831bccf2-3ddb-4a11-8ae6-97eb72ed0dfd.jpg",
+    "alt": "",
+    "file": 0,
+    "width": 1168,
+    "height": 1347
+   },
+   {
+    "src": "img/mx29ywlq/16a5a4a1-182f-498b-9339-99db721d729d.png",
+    "alt": "",
+    "file": 0,
+    "width": 2079,
+    "height": 2394
+   },
+   {
+    "src": "img/mx29ywlq/8818b6fa-4bd5-4c2e-8289-cfeebdf8a4de.png",
+    "alt": "",
+    "file": 0,
+    "width": 2079,
+    "height": 2394
+   },
+   {
+    "src": "img/mx29ywlq/b1f0cb94-4f86-49ca-adc6-ecf66ce1ebe5.png",
+    "alt": "",
+    "file": 0,
+    "width": 2079,
+    "height": 2394
+   },
+   {
+    "src": "img/mx29ywlq/b8178e39-e94a-4ffd-bf4e-1f93794454ac.png",
+    "alt": "",
+    "file": 0,
+    "width": 1254,
+    "height": 1254
+   },
+   {
+    "src": "img/mx29ywlq/a87976a8-df72-4882-85fc-a09fc5f0fd15.png",
+    "alt": "",
+    "file": 0,
+    "width": 2079,
+    "height": 2394
+   },
+   {
+    "src": "img/mx29ywlq/0fb49dba-a601-4d82-9058-132df770c0f1.png",
+    "alt": "",
+    "file": 0,
+    "width": 2079,
+    "height": 2394
+   },
+   {
+    "src": "img/mx29ywlq/991b80e6-4d40-415c-a057-fe4ba51177c9.png",
+    "alt": "",
+    "file": 0,
+    "width": 2079,
+    "height": 2394
+   },
+   {
+    "src": "img/mx29ywlq/ba728488-5eb4-4952-8a2a-7e8841d632b3.png",
+    "alt": "",
+    "file": 0,
+    "width": 1254,
+    "height": 1254
+   }
+  ],
+  "shots": [],
+  "features": []
  }
 ];
 window.CATS=[];
