@@ -610,6 +610,77 @@ window.CUSTOM=[
   "logo": "img/mx0uq1zz/1328d480-034b-41ed-8427-430b6ada35c3.png",
   "shots": [],
   "features": []
+ },
+ {
+  "id": "mx1hozo2",
+  "name": "branding p.2",
+  "type": "",
+  "created": "",
+  "stack": "",
+  "platforms": "",
+  "link": "",
+  "pwa": "",
+  "device": "phone",
+  "folder": "1",
+  "description": "",
+  "descriptionHeading": "айдентика продукта \"лимонад\"",
+  "section": "design",
+  "backgroundColor": "#850000",
+  "textColor": "#ffffff",
+  "gallery": [
+   {
+    "src": "img/mx1hozo2/6e0c5eba-5c3e-4dd1-abc7-e9bc0240ddab.png",
+    "alt": "",
+    "file": 0,
+    "width": 1024,
+    "height": 1536
+   },
+   {
+    "src": "img/mx1hozo2/5bb89223-549f-4539-8e4f-1ba35b002de5.png",
+    "alt": "",
+    "file": 0,
+    "width": 1254,
+    "height": 1254
+   },
+   {
+    "src": "img/mx1hozo2/43045f67-9430-4c9f-85f7-9af57bd74f23.png",
+    "alt": "",
+    "file": 0,
+    "width": 1024,
+    "height": 1536
+   },
+   {
+    "src": "img/mx1hozo2/5413492a-9ed4-4a77-a498-c4f7d7ffddd5.png",
+    "alt": "",
+    "file": 0,
+    "width": 1086,
+    "height": 1448
+   },
+   {
+    "src": "img/mx1hozo2/a51fe612-5ed4-4040-82af-cb924f48eda1.png",
+    "alt": "",
+    "file": 0,
+    "width": 1088,
+    "height": 1445
+   },
+   {
+    "src": "img/mx1hozo2/dced3b60-1a04-4ab1-a2f5-09bc1b3b15fc.png",
+    "alt": "",
+    "file": 0,
+    "width": 1122,
+    "height": 1402
+   },
+   {
+    "src": "img/mx1hozo2/0b69d7a2-96aa-4ec2-bd09-c7bae42b779b.png",
+    "alt": "",
+    "file": 0,
+    "width": 1086,
+    "height": 1448
+   }
+  ],
+  "logo": "img/mx1hozo2/5c456d3d-2051-4062-b9c9-61e167f8ebc2.png",
+  "shots": [],
+  "features": []
  }
 ];
 window.CATS=[];
