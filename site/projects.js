@@ -641,13 +641,6 @@ window.CUSTOM=[
     "height": 1347
    },
    {
-    "src": "img/mx29ywlq/16a5a4a1-182f-498b-9339-99db721d729d.png",
-    "alt": "",
-    "file": 0,
-    "width": 2079,
-    "height": 2394
-   },
-   {
     "src": "img/mx29ywlq/8818b6fa-4bd5-4c2e-8289-cfeebdf8a4de.png",
     "alt": "",
     "file": 0,
