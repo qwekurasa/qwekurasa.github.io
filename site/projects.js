@@ -1,5 +1,46 @@
 window.CUSTOM=[
  {
+  "id": "mwv4utb5",
+  "name": "thinkinbrain - идейник",
+  "type": "Приложение",
+  "created": "24.11.2026",
+  "stack": "",
+  "platforms": "iPhone",
+  "link": "https://qwekurasa.github.io/thinkinbrain/",
+  "pwa": "https://qwekurasa.github.io/thinkinbrain/",
+  "device": "phone",
+  "folder": "0",
+  "desc": "Thinkinbrain — идейник",
+  "description": "Thinkinbrain — идейник для мыслей, которые приходят в самый неожиданный момент. Открываешь приложение, записываешь идею в пару строк и возвращаешься к ней позже, когда есть время её развить.",
+  "descriptionHeading": "",
+  "section": "llm",
+  "gallery": [
+   {
+    "src": "img/mwv4utb5/bgc3n243.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   },
+   {
+    "src": "img/mwv4utb5/65eqv9b0.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   },
+   {
+    "src": "img/mwv4utb5/n7apcqad.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   }
+  ],
+  "shots": [],
+  "features": []
+ },
+ {
   "id": "mvdximll",
   "name": "kesh - трекер финансов",
   "type": "Приложение",
@@ -76,47 +117,6 @@ window.CUSTOM=[
     "ul": []
    }
   ]
- },
- {
-  "id": "mwv4utb5",
-  "name": "thinkinbrain - идейник",
-  "type": "Приложение",
-  "created": "24.11.2026",
-  "stack": "",
-  "platforms": "iPhone",
-  "link": "https://qwekurasa.github.io/thinkinbrain/",
-  "pwa": "https://qwekurasa.github.io/thinkinbrain/",
-  "device": "phone",
-  "folder": "0",
-  "desc": "Thinkinbrain — идейник",
-  "description": "Thinkinbrain — идейник для мыслей, которые приходят в самый неожиданный момент. Открываешь приложение, записываешь идею в пару строк и возвращаешься к ней позже, когда есть время её развить.",
-  "descriptionHeading": "",
-  "section": "llm",
-  "gallery": [
-   {
-    "src": "img/mwv4utb5/bgc3n243.gif",
-    "alt": "",
-    "file": 0,
-    "width": 900,
-    "height": 900
-   },
-   {
-    "src": "img/mwv4utb5/65eqv9b0.gif",
-    "alt": "",
-    "file": 0,
-    "width": 900,
-    "height": 900
-   },
-   {
-    "src": "img/mwv4utb5/n7apcqad.gif",
-    "alt": "",
-    "file": 0,
-    "width": 900,
-    "height": 900
-   }
-  ],
-  "shots": [],
-  "features": []
  },
  {
   "id": "mvjxhkra",
