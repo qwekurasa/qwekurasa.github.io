@@ -9,6 +9,7 @@
   const configPath = githubRepo + '/contents/site/analytics.json';
   const number = new Intl.NumberFormat('ru-RU');
   let loading = false;
+  const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
   function parseSiteCode(value) {
     const input = value.trim().toLowerCase();
@@ -26,13 +27,21 @@
     start.setHours(0, 0, 0, 0);
     start.setDate(start.getDate() - days + 1);
     const query = new URLSearchParams({ start: start.toISOString() });
-    const response = await fetch('https://' + siteCode + '.goatcounter.com/api/v0/stats/total?' + query, {
+    const url = 'https://' + siteCode + '.goatcounter.com/api/v0/stats/total?' + query;
+    const request = () => fetch(url, {
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       credentials: 'omit',
       redirect: 'error'
     }).catch(() => {
       throw new Error('Нет связи с GoatCounter. Проверь адрес панели и попробуй снова.');
     });
+    let response = await request();
+    for (const delay of [1200, 2400]) {
+      if (response.status !== 429) break;
+      status.textContent = 'GoatCounter ограничил запросы. Повторяю автоматически…';
+      await wait(delay);
+      response = await request();
+    }
     if (response.status === 401) throw new Error('GoatCounter отклонил ключ. Скопируй ключ из меню API этого сайта.');
     if (response.status === 403) throw new Error('Дай ключу право Read statistics в GoatCounter.');
     if (response.status === 404) throw new Error('Сайт в GoatCounter не найден. Проверь адрес панели.');
@@ -43,8 +52,13 @@
     return Math.max(0, total - events);
   }
 
-  function readStats(siteCode, key) {
-    return Promise.all(periods.map(item => visits(siteCode, key, Number(item.dataset.period))));
+  async function readStats(siteCode, key) {
+    const values = [];
+    for (const item of periods) {
+      if (values.length) await wait(1100);
+      values.push(await visits(siteCode, key, Number(item.dataset.period)));
+    }
+    return values;
   }
 
   function renderStats(values) {
