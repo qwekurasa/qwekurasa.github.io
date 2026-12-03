@@ -10,6 +10,12 @@
   const number = new Intl.NumberFormat('ru-RU');
   let loading = false;
 
+  function parseSiteCode(value) {
+    const input = value.trim().toLowerCase();
+    if (/^[a-z0-9][a-z0-9-]{0,62}$/.test(input)) return input;
+    return /^(?:https:\/\/)?([a-z0-9][a-z0-9-]{0,62})\.goatcounter\.com(?:\/\S*)?$/.exec(input)?.[1] || '';
+  }
+
   async function config() {
     const file = await github(configPath);
     return { sha: file.sha, siteCode: JSON.parse(atob(file.content)).siteCode || '' };
@@ -24,16 +30,24 @@
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       credentials: 'omit',
       redirect: 'error'
+    }).catch(() => {
+      throw new Error('Нет связи с GoatCounter. Проверь адрес панели и попробуй снова.');
     });
-    if (response.status === 401 || response.status === 403) throw new Error('Проверь ключ чтения статистики.');
+    if (response.status === 401) throw new Error('GoatCounter отклонил ключ. Скопируй ключ из меню API этого сайта.');
+    if (response.status === 403) throw new Error('Дай ключу право Read statistics в GoatCounter.');
+    if (response.status === 404) throw new Error('Сайт в GoatCounter не найден. Проверь адрес панели.');
+    if (response.status === 429) throw new Error('Слишком много запросов. Повтори через несколько секунд.');
     if (!response.ok) throw new Error('GoatCounter не отдал статистику.');
     const { total, total_events: events = 0 } = await response.json();
     if (!Number.isFinite(total)) throw new Error('GoatCounter вернул неожиданный ответ.');
     return Math.max(0, total - events);
   }
 
-  async function renderStats(siteCode, key) {
-    const values = await Promise.all(periods.map(item => visits(siteCode, key, Number(item.dataset.period))));
+  function readStats(siteCode, key) {
+    return Promise.all(periods.map(item => visits(siteCode, key, Number(item.dataset.period))));
+  }
+
+  function renderStats(values) {
     periods.forEach((item, index) => { item.textContent = number.format(values[index]); });
   }
 
@@ -56,7 +70,7 @@
         status.textContent = siteCode ? 'Введи ключ статистики на этом устройстве.' : 'Счётчик ещё не подключён.';
         return;
       }
-      await renderStats(siteCode, stored.key);
+      renderStats(await readStats(siteCode, stored.key));
       status.textContent = '';
     } catch (error) {
       status.textContent = 'Не удалось загрузить посещения. ' + error.message;
@@ -69,29 +83,41 @@
 
   connect.onclick = async () => {
     if (loading) return;
-    const siteCode = siteInput.value.trim().toLowerCase();
+    const siteCode = parseSiteCode(siteInput.value);
     const key = keyInput.value.trim();
-    if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(siteCode) || !key) {
-      status.textContent = 'Введи код сайта и ключ чтения статистики.';
+    if (!siteCode) {
+      status.textContent = 'Введи адрес панели GoatCounter или её код, например demo из demo.goatcounter.com.';
+      return;
+    }
+    if (!key || /^(github_pat_|gh[pousr]_)/i.test(key)) {
+      status.textContent = 'Вставь ключ GoatCounter из меню профиля → API.';
       return;
     }
     loading = true;
     connect.disabled = true;
     status.textContent = 'Подключаю счётчик…';
     try {
-      const existing = await config();
-      await renderStats(siteCode, key);
-      await window.AdminDevice.save(JSON.stringify({ siteCode, key }), 'analytics');
-      if (existing.siteCode !== siteCode) {
-        const blob = new Blob([JSON.stringify({ siteCode }) + '\n']);
-        await writeContents(configPath, {
-          branch: 'main', message: 'Подключить счётчик посещений',
-          sha: existing.sha, content: await b64(blob)
-        }, await gitBlobSha(blob));
+      const values = await readStats(siteCode, key);
+      let siteChanged;
+      try {
+        const existing = await config();
+        siteChanged = existing.siteCode !== siteCode;
+        if (siteChanged) {
+          const blob = new Blob([JSON.stringify({ siteCode }) + '\n']);
+          await writeContents(configPath, {
+            branch: 'main', message: 'Подключить счётчик посещений',
+            sha: existing.sha, content: await b64(blob)
+          }, await gitBlobSha(blob));
+        }
+      } catch {
+        throw new Error('GoatCounter принял ключ, но GitHub не сохранил подключение. Проверь ключ GitHub в админке.');
       }
+      await window.AdminDevice.save(JSON.stringify({ siteCode, key }), 'analytics');
+      renderStats(values);
+      siteInput.value = siteCode;
       keyInput.value = '';
       settings.open = false;
-      status.textContent = existing.siteCode === siteCode ? '' : 'Счётчик начнёт работать после обновления сайта.';
+      status.textContent = siteChanged ? 'Счётчик начнёт работать после обновления сайта.' : '';
     } catch (error) {
       status.textContent = 'Не удалось подключить счётчик. ' + error.message;
     } finally {
