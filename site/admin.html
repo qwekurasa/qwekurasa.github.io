@@ -131,6 +131,8 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
       <label><span>Раздел портфолио</span><select id="f-section"></select></label>
       <label><span>Название *</span><input id="f-name" maxlength="60" required></label>
     </div>
+    <label id="design-template" hidden><span>Шаблон графического дизайна</span><select id="f-designLayout"><option value="">Карусель</option><option value="landing">Лендинги</option></select></label>
+    <label id="design-link" hidden><span>Кнопка «Дизайн» ведёт на проект</span><select id="f-designProjectId"></select></label>
     <div class="logo-picker" id="logo-picker" hidden>
       <label><span>Логотип рядом с названием · SVG, PNG, JPG</span><input id="logo-file" type="file" accept="image/svg+xml,image/png,image/jpeg,.svg,.png,.jpg,.jpeg" aria-describedby="logo-status"></label>
       <div class="row"><img class="logo-preview" id="logo-preview" alt="Предпросмотр логотипа" hidden><button type="button" class="ghost" id="logo-remove" hidden>Убрать логотип</button></div>
@@ -138,16 +140,23 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
     </div>
     <label><span>Заголовок перед описанием (необязательно)</span><input id="f-descriptionHeading" maxlength="80" placeholder="Например, «Результат для бренда»"></label>
     <label><span>Описание проекта</span><textarea id="f-description" rows="5" placeholder="Что это за проект и что вы в нём сделали"></textarea></label>
+    <section id="landing-editor" hidden>
+      <label><span>Текст слева</span><textarea id="f-landingLeft" rows="4"></textarea></label>
+      <label><span>Дополнительный текст справа</span><textarea id="f-landingRight" rows="4"></textarea></label>
+      <label><span>Файл лендинга · SVG, PNG, JPG или WebP · до 20 МБ</span><input id="landing-file" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"></label>
+      <div class="row"><img id="landing-preview" alt="Предпросмотр лендинга" style="max-width:150px;max-height:180px;object-fit:contain" hidden><button type="button" class="ghost" id="landing-remove" hidden>Убрать файл</button></div>
+      <p class="note" id="landing-status" role="status"></p>
+    </section>
     <fieldset class="project-colors">
       <legend>Цвета страницы</legend>
       <div id="project-colors" class="project-color-options"></div>
     </fieldset>
     </div>
-    <h3 class="sec" id="gallery-title">Фото и GIF</h3>
+    <div id="gallery-editor"><h3 class="sec" id="gallery-title">Фото и GIF</h3>
     <div class="pad"><p class="note" id="gallery-note"></p></div>
     <div id="gallery"></div>
     <div class="pad"><label class="btn" style="display:inline-block;margin:0"><span id="gallery-label">+ Добавить фото / GIF</span><input type="file" id="galleryFiles" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></label><p class="note" id="galleryStatus" role="status"></p></div>
-    <details id="project-details">
+    </div><details id="project-details">
       <summary class="sec">Устройство, ссылки и дополнительные сведения</summary>
       <div class="pad">
     <div class="two">
@@ -199,7 +208,7 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 <script src="gallery-media.js?v=2"></script>
 <script src="project-sections.js?v=2"></script>
 <script src="admin-device.js?v=3"></script>
-<script src="admin.js?v=9"></script>
+<script src="admin.js?v=10"></script>
 <script src="admin-stats.js?v=3"></script>
 </body>
 </html>

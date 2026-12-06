@@ -165,7 +165,8 @@ function mark(){
   const withoutPreview=({preview,...media})=>media;
   const snapshot=structuredClone({base:draftBase,cats,removed,pending,list:list.map(project=>({
     ...project,shots:(project.shots||[]).map(withoutPreview),gallery:(project.gallery||[]).map(withoutPreview),
-    logo:typeof project.logo==='object'&&project.logo?withoutPreview(project.logo):project.logo
+    logo:typeof project.logo==='object'&&project.logo?withoutPreview(project.logo):project.logo,
+    landingMedia:project.landingMedia?withoutPreview(project.landingMedia):undefined
   }))});
   const write=draftWrite.catch(()=>{}).then(()=>window.AdminDevice.saveDraft(snapshot));
   draftWrite=write;
@@ -181,7 +182,7 @@ function render(){
   $('#list').innerHTML=Object.entries(sectionLabels).map(([key,label])=>{
     const projects=list.map((p,i)=>({p,i})).filter(({p})=>sectionOf(p)===key);
     if(!projects.length)return '';
-    return `<h3 class="admin-group-title">${label}</h3>${projects.map(({p,i},row)=>`<div class="pr"><span class="c">P${String(i+1).padStart(3,'0')}</span><span>${esc(p.name)}</span><div>
+    return `<h3 class="admin-group-title">${label}</h3>${projects.map(({p,i},row)=>`<div class="pr"><span class="c">P${String(i+1).padStart(3,'0')}</span><span>${esc(p.name)}${key==='design'&&p.designLayout==='landing'?' <small class="note">· Лендинги</small>':''}</span><div>
       <button class="ghost" data-a="move" data-i="${i}" data-to="${projects[row-1]?.i??''}" aria-label="Выше" ${row?'':'disabled'}>↑</button><button class="ghost" data-a="move" data-i="${i}" data-to="${projects[row+1]?.i??''}" aria-label="Ниже" ${row<projects.length-1?'':'disabled'}>↓</button><button class="ghost" data-a="edit" data-i="${i}">Изменить</button>${p.id?`<a class="btn ghost" href="https://qwekurasa.github.io/#p-c${esc(p.id)}" target="_blank" rel="noopener">Открыть ↗</a>`:''}</div></div>`).join('')}`;
   }).join('')||'<p class="pr note" style="display:block">Пока нет проектов.</p>';
 }
@@ -201,9 +202,14 @@ $('#c-new').onkeydown=e=>{if(e.key==='Enter')$('#c-add').click()};
 $('#f-type').onchange=()=>{const n=$('#f-type').value==='+';$('#newcat').hidden=!n;if(n){$('#f-cat').value='';$('#f-cat').focus()}};
 $('#addCat').onclick=()=>{const c=addCat($('#f-cat').value);if(c)fillTypes(c)};
 $('#f-cat').onkeydown=e=>{if(e.key==='Enter')$('#addCat').click()};
-const F=['name','type','created','stack','platforms','link','pwa','device','folder','description','descriptionHeading','section'];
+const F=['name','type','created','stack','platforms','link','pwa','device','folder','description','descriptionHeading','section','designLayout','landingLeft','landingRight'];
 function syncSection(){
   const design=$('#f-section').value==='design';
+  const landing=design&&$('#f-designLayout').value==='landing';
+  $('#design-template').hidden=!design;
+  $('#design-link').hidden=design;
+  $('#landing-editor').hidden=!landing;
+  $('#gallery-editor').hidden=landing;
   $('#project-details').hidden=design;
   $('#logo-picker').hidden=!design;
   $('#gallery-title').textContent=design?'Карусель проекта':'Галерея проекта';
@@ -259,9 +265,20 @@ function loadProjectColors(project){
   }
 }
 $('#f-section').onchange=syncSection;
+$('#f-designLayout').onchange=syncSection;
 $('#f-device').onchange=()=>{$('#pwaLbl').textContent=$('#f-device').value==='ipad'?'Адрес сайта — откроется в iPad (с https://)':'Адрес web-приложения — запустится в iPhone (с https://)'};
 function open(i){edit={i,shots:(i==null?[]:list[i].shots||[]).map(s=>({...s})),feats:(i==null?[]:list[i].features||[]).map(f=>({h:f.h||'',p:f.p||'',ul:(f.ul||[]).join('\n')}))};
   const p=i==null?{}:list[i];fillTypes(p.type);F.forEach(k=>k!=='type'&&($('#f-'+k).value=p[k]||(k==='device'?'phone':k==='folder'?'1':'')));$('#f-device').onchange();
+  const designLink=$('#f-designProjectId');
+  designLink.replaceChildren(new Option('Без кнопки', ''));
+  for(const candidate of list){
+    if(candidate!==p&&candidate.id&&sectionOf(candidate)==='design')designLink.add(new Option(candidate.name,candidate.id));
+  }
+  designLink.value=p.designProjectId||'';
+  if(designLink.selectedIndex<0)designLink.selectedIndex=0;
+  edit.landingMedia=p.landingMedia?{...p.landingMedia}:null;
+  $('#landing-file').value='';
+  showLandingPreview();
   loadProjectColors(p);
   $('#f-section').value=sectionOf(p);$('#project-details').open=false;syncSection();
   $('#galleryStatus').textContent='';
@@ -272,10 +289,60 @@ function open(i){edit={i,shots:(i==null?[]:list[i].shots||[]).map(s=>({...s})),f
   edit.gallery=(p.gallery||[]).map(s=>({...s}));
   $('#form').hidden=false;drawShots();drawGallery();drawFeats();$('#form').scrollIntoView({behavior:'smooth'})}
 $('#add').onclick=()=>open(null);
-$('#cancel').onclick=()=>{if(edit.logo?.preview&&!edit.logo.saved)URL.revokeObjectURL(edit.logo.preview);edit=null;$('#form').hidden=true};
+$('#cancel').onclick=()=>{if(edit.logo?.preview&&!edit.logo.saved)URL.revokeObjectURL(edit.logo.preview);if(edit.landingMedia?.preview&&!edit.landingMedia.saved)URL.revokeObjectURL(edit.landingMedia.preview);edit=null;$('#form').hidden=true};
 
-let logoLoading=false,shotsLoading=false;
-const mediaLoading=()=>logoLoading||galleryLoading||shotsLoading;
+let logoLoading=false,shotsLoading=false,landingLoading=false;
+const mediaLoading=()=>logoLoading||galleryLoading||shotsLoading||landingLoading;
+
+function showLandingPreview(message=''){
+  const media=edit.landingMedia,preview=$('#landing-preview'),src=media?.preview||media?.src;
+  preview.hidden=$('#landing-remove').hidden=!src;
+  if(src)preview.src=src;
+  else preview.removeAttribute('src');
+  $('#landing-status').textContent=message;
+}
+
+function replaceLandingMedia(media){
+  if(edit.landingMedia?.preview&&!edit.landingMedia.saved)URL.revokeObjectURL(edit.landingMedia.preview);
+  edit.landingMedia=media;
+  showLandingPreview();
+}
+
+$('#landing-remove').onclick=()=>replaceLandingMedia(null);
+$('#landing-file').onchange=async event=>{
+  const input=event.target,file=input.files[0],current=edit;
+  input.value='';
+  if(!file||!current||landingLoading)return;
+  landingLoading=true;
+  $('#done').disabled=true;
+  $('#landing-status').textContent='Подготовка файла…';
+  let url;
+  try{
+    checkUploadSize(file);
+    const type={'svg':'image/svg+xml','png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp'}[file.name.split('.').pop().toLowerCase()];
+    if(!type)throw new Error('Выбери SVG, PNG, JPG или WebP.');
+    let blob=file.slice(0,file.size,type);
+    url=URL.createObjectURL(blob);
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    const width=image.naturalWidth,height=image.naturalHeight;
+    if(type==='image/svg+xml'){
+      // Publish pixels at the original dimensions to keep SVG scripts off the site origin.
+      const canvas=document.createElement('canvas');
+      canvas.width=width;
+      canvas.height=height;
+      canvas.getContext('2d').drawImage(image,0,0);
+      blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob)throw new Error('Не удалось подготовить SVG.');
+      checkUploadSize({name:file.name,size:blob.size});
+    }
+    if(edit!==current)return;
+    replaceLandingMedia({blob,width,height,preview:URL.createObjectURL(blob)});
+    showLandingPreview(width+' × '+height+' · готов к сохранению');
+  }catch(error){if(edit===current)showLandingPreview('Ошибка: '+error.message);}
+  finally{if(url)URL.revokeObjectURL(url);landingLoading=false;$('#done').disabled=mediaLoading();}
+};
 const logoSource=logo=>typeof logo==='string'?logo:logo?.src||'';
 function setLogoStatus(message){
   const status=$('#logo-status');
@@ -419,6 +486,9 @@ async function shrink(file){
 
 $('#done').onclick=()=>{if(mediaLoading())return;const name=$('#f-name').value.trim();if(!name){$('#f-name').focus();return}
   const old=edit.i==null?null:list[edit.i],p={id:old?.id||Date.now().toString(36)};F.forEach(k=>p[k]=$('#f-'+k).value.trim());if(p.type==='+')p.type='';
+  if(p.section==='llm')p.designProjectId=$('#f-designProjectId').value;
+  if(old?.landingMedia?.src&&old.landingMedia.src!==edit.landingMedia?.src)removed.push(old.landingMedia.src);
+  if(edit.landingMedia)p.landingMedia={...edit.landingMedia,saved:true};
   for(const {key,enabled,picker,hex} of colorFields){
     if(!enabled.checked)continue;
     if(!hex.reportValidity())return;
@@ -432,7 +502,7 @@ $('#done').onclick=()=>{if(mediaLoading())return;const name=$('#f-name').value.t
   p.shots=edit.shots;p.features=edit.feats.filter(f=>f.h.trim()).map(f=>({h:f.h.trim(),p:f.p.trim(),ul:f.ul.split('\n').map(x=>x.trim()).filter(Boolean)}));if(old)list[edit.i]=p;else list.push(p);
   edit=null;$('#form').hidden=true;mark();render();renderCats()};
 $('#del').onclick=()=>{const p=list[edit.i];if(!confirm('Удалить «'+p.name+'»?'))return;
-  [...(p.shots||[]),...(p.gallery||[])].forEach(s=>s.src&&removed.push(s.src));if(logoSource(p.logo))removed.push(logoSource(p.logo));list.splice(edit.i,1);edit=null;$('#form').hidden=true;mark();render();renderCats()};
+  projectMedia(p).forEach(s=>s.src&&removed.push(s.src));if(logoSource(p.logo))removed.push(logoSource(p.logo));list.splice(edit.i,1);edit=null;$('#form').hidden=true;mark();render();renderCats()};
 
 const b64=blob=>new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -441,7 +511,7 @@ const b64=blob=>new Promise((resolve,reject)=>{
   reader.readAsDataURL(blob);
 });
 let busy=false;
-const projectMedia=p=>[...(p.shots||[]),...(p.gallery||[]),...(p.logo?.blob?[p.logo]:[])];
+const projectMedia=p=>[...(p.shots||[]),...(p.gallery||[]),...(p.logo?.blob?[p.logo]:[]),...(p.landingMedia?[p.landingMedia]:[])];
 
 async function gitBlobSha(blob){
   const object=new Blob(['blob '+blob.size+'\0',blob]);
@@ -501,7 +571,7 @@ async function commitProjects(projects,files){
     throw new Error('Проекты обновились в GitHub. Сбрось устаревший черновик, чтобы загрузить последние версии.');
   }
 
-  const pathsInUse=new Set(projects.flatMap(project=>[project.logo,...project.shots.map(shot=>shot.src),...project.gallery.map(item=>item.src)]));
+  const pathsInUse=new Set(projects.flatMap(project=>[project.logo,project.landingMedia?.src,...project.shots.map(shot=>shot.src),...project.gallery.map(item=>item.src)]));
   const deletions=[...new Set(removed)].filter(path=>mediaPath.test(path)&&!pathsInUse.has(path)&&!files.some(file=>file.path===path));
   const media=files.filter(file=>pathsInUse.has(file.path));
   const projectFile=await b64(contentBlob);
@@ -552,6 +622,11 @@ async function publish(){if(busy||!dirty||draftConflict||$('#save-token').disabl
       files.push({path,contents:await b64(s.blob),sha:await gitBlobSha(s.blob)});s.src=path}
     $('#bmsg').textContent='Публикация…';
     const clean=list.map(p=>({...p,logo:logoSource(p.logo)||undefined,features:p.features||[],shots:(p.shots||[]).map(s=>({src:s.src,h:s.h||'',p:s.p||''})),gallery:(p.gallery||[]).map(s=>({src:s.src,alt:s.alt||'',file:Math.max(0,Math.min(2,Math.floor(Number(s.file)||0))),width:s.width||0,height:s.height||0}))}));
+    clean.forEach(p=>{
+      if(!p.landingMedia)return;
+      const {src,width,height}=p.landingMedia;
+      p.landingMedia={src,width,height};
+    });
     await commitProjects(clean,files);
     for(const project of list)for(const media of projectMedia(project))delete media.blob;
     removed=[];pending=[];dirty=false;draftBase=savedProjectsSha;draftSaved=true;
