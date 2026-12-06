@@ -209,6 +209,7 @@ function syncSection(){
   $('#design-template').hidden=!design;
   $('#design-link').hidden=design;
   $('#landing-editor').hidden=!landing;
+  $(landing?'#landing-link-field':'#project-link-field').append($('#site-link-label'));
   $('#gallery-editor').hidden=landing;
   $('#project-details').hidden=design;
   $('#logo-picker').hidden=!design;
@@ -486,6 +487,17 @@ async function shrink(file){
 
 $('#done').onclick=()=>{if(mediaLoading())return;const name=$('#f-name').value.trim();if(!name){$('#f-name').focus();return}
   const old=edit.i==null?null:list[edit.i],p={id:old?.id||Date.now().toString(36)};F.forEach(k=>p[k]=$('#f-'+k).value.trim());if(p.type==='+')p.type='';
+  if(p.section==='design'&&p.designLayout==='landing'&&p.link){
+    const url=URL.canParse(p.link)?new URL(p.link):null;
+    if(!/^https?:\/\//i.test(p.link)||!url||url.username||url.password){
+      const input=$('#f-link');
+      input.setCustomValidity('Введи полный адрес сайта, например https://example.com.');
+      input.reportValidity();
+      input.setCustomValidity('');
+      return;
+    }
+    p.link=url.href;
+  }
   if(p.section==='llm')p.designProjectId=$('#f-designProjectId').value;
   if(old?.landingMedia?.src&&old.landingMedia.src!==edit.landingMedia?.src)removed.push(old.landingMedia.src);
   if(edit.landingMedia)p.landingMedia={...edit.landingMedia,saved:true};

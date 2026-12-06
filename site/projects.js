@@ -203,7 +203,7 @@ window.CUSTOM=[
   "created": "",
   "stack": "",
   "platforms": "",
-  "link": "",
+  "link": "https://qwekurasa.github.io/intervision/",
   "pwa": "",
   "device": "phone",
   "folder": "1",

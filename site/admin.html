@@ -141,6 +141,7 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
     <label><span>Заголовок перед описанием (необязательно)</span><input id="f-descriptionHeading" maxlength="80" placeholder="Например, «Результат для бренда»"></label>
     <label><span>Описание проекта</span><textarea id="f-description" rows="5" placeholder="Что это за проект и что вы в нём сделали"></textarea></label>
     <section id="landing-editor" hidden>
+      <div id="landing-link-field"></div>
       <label><span>Текст слева</span><textarea id="f-landingLeft" rows="4"></textarea></label>
       <label><span>Дополнительный текст справа</span><textarea id="f-landingRight" rows="4"></textarea></label>
       <label><span>Файл лендинга · SVG, PNG, JPG или WebP · до 20 МБ</span><input id="landing-file" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"></label>
@@ -166,7 +167,7 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
       <label><span>Платформы</span><input id="f-platforms" placeholder="iPhone, браузер"></label>
     </div>
     <div class="row" id="newcat" hidden style="margin:-4px 0 12px"><input id="f-cat" maxlength="40" placeholder="Название новой категории" style="flex:1;width:auto"><button id="addCat">Добавить</button></div>
-    <label><span>Ссылка (с https://)</span><input id="f-link" placeholder="https://…"></label>
+    <div id="project-link-field"><label id="site-link-label"><span>Ссылка на сайт</span><input id="f-link" placeholder="https://…" inputmode="url"></label></div>
     <div class="two">
       <label><span>Устройство на странице проекта</span><select id="f-device"><option value="phone">iPhone — приложение</option><option value="ipad">iPad — сайт</option></select></label>
       <label><span id="pwaLbl">Адрес web-приложения (с https://)</span><input id="f-pwa" placeholder="https://…"></label>
@@ -208,7 +209,7 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 <script src="gallery-media.js?v=2"></script>
 <script src="project-sections.js?v=2"></script>
 <script src="admin-device.js?v=3"></script>
-<script src="admin.js?v=10"></script>
+<script src="admin.js?v=11"></script>
 <script src="admin-stats.js?v=3"></script>
 </body>
 </html>

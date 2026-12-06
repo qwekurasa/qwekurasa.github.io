@@ -467,10 +467,11 @@ body[data-v=index]{background:#fff}
 .landing-link:hover .nm,.landing-link:focus-visible .nm{text-decoration:underline;text-underline-offset:3px}
 .project-section-title.landing-group-title{border-bottom:0;font-size:11px}
 .landing-project{background:#fcfcfc;color:var(--project-text,#4c4c4c)}
-.landing-project .design-content{width:min(1700px,calc(100% - 32px))}
+.landing-project .design-content{--landing-width:min(62%,1060px);width:min(1700px,calc(100% - 32px))}
 .landing-project :is(.design-title,.design-back){color:var(--project-title,var(--project-text,#414141))}
-.landing-project .design-header{width:min(710px,100%);margin:0 auto 34px}
-.landing-layout{display:grid;grid-template-columns:minmax(0,1fr) min(62%,1060px) minmax(0,1fr);align-items:start;gap:clamp(16px,2.4vw,36px);padding-bottom:32px}
+.landing-project .design-header{width:var(--landing-width);margin:0 auto 34px}
+.landing-site-link{justify-self:end;text-align:right}
+.landing-layout{display:grid;grid-template-columns:minmax(0,1fr) var(--landing-width) minmax(0,1fr);align-items:start;gap:clamp(16px,2.4vw,36px);padding-bottom:32px}
 .landing-image{display:block;width:100%;height:auto}
 .landing-empty{min-height:320px;display:grid;place-items:center;background:#d8d8d8;text-align:center;padding:16px}
 .landing-copy{font-size:clamp(11px,.82vw,13px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--project-copy,var(--project-text,#4c4c4c))}
@@ -485,7 +486,7 @@ body[data-v=index]{background:#fff}
   .landing-copy:empty{display:none}
   .landing-left{order:1}
   .landing-right{order:2}
-  .landing-project .design-header{margin-bottom:22px}
+  .landing-project .design-header{width:100%;margin-bottom:22px}
 }
 .project-photo-grid img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;user-select:none}
 #project[data-background-color] :is(.st,.design-project,.project-description,.project-photo-grid,.project-photo-tile){background-color:transparent}
@@ -538,7 +539,7 @@ const P=[
  ...(window.CUSTOM||[]).map(c=>{const e=v=>String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]),sh=c.shots||[];
    const url=/^https?:\/\//.test(c.link||'')?c.link:'';
    const landing=sectionOf(c)==='design'&&c.designLayout==='landing', media=c.landingMedia;
-   return{id:'c'+e(c.id),section:sectionOf(c),url,device:c.device==='ipad'?'ipad':'phone',folder:c.folder!=='0',pwa:/^https:\/\//.test(c.pwa||'')?c.pwa:'',name:e(c.name),displayName:String(c.name||''),type:e(c.type),created:e(c.created),year:(c.created||'').slice(-4),description:typeof c.description==='string'?c.description.trim():'',cover:sh[0]?.src,
+   return{id:'c'+e(c.id),section:sectionOf(c),url,landingUrl:landing?e(url):'',device:c.device==='ipad'?'ipad':'phone',folder:c.folder!=='0',pwa:/^https:\/\//.test(c.pwa||'')?c.pwa:'',name:e(c.name),displayName:String(c.name||''),type:e(c.type),created:e(c.created),year:(c.created||'').slice(-4),description:typeof c.description==='string'?c.description.trim():'',cover:sh[0]?.src,
     landing,landingLeft:e(c.landingLeft),landingRight:e(c.landingRight),designProjectId:c.designProjectId?'c'+e(c.designProjectId):'',
     landingMedia:/^img\/[a-z0-9_-]+\/[a-z0-9_.-]+\.(webp|jpe?g|png)$/i.test(media?.src||'')?{src:e(media.src),width:Math.max(1,Math.floor(Number(media.width)||1)),height:Math.max(1,Math.floor(Number(media.height)||1))}:null,
     caseFiles:(c.caseFiles||[]).slice(0,3).map(e),
@@ -625,6 +626,7 @@ function designHeader(project){
     <header class="design-header">
       <a class="design-back" href="#index">← Все проекты</a>
       <h1 class="design-title">${project.logo?`<img class="design-title-logo" src="${project.logo}" alt="">`: ''}<span>${project.name}</span></h1>
+      ${project.landingUrl?`<a class="design-back landing-site-link" href="${project.landingUrl}">Посмотреть сайт</a>`:''}
     </header>`;
 }
 function renderLandingProject(project){
