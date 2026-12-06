@@ -629,6 +629,26 @@ window.CUSTOM=[
   "logo": "img/mx29ywlq/de45599a-ecb5-461c-883a-5006e700a736.png",
   "shots": [],
   "features": []
+ },
+ {
+  "id": "mxc9y1ze",
+  "name": "intervision - landing p.1",
+  "type": "Сайт",
+  "created": "06.12.2026",
+  "stack": "css,html",
+  "platforms": "",
+  "link": "https://qwekurasa.github.io/intervision/",
+  "pwa": "https://qwekurasa.github.io/intervision/",
+  "device": "ipad",
+  "folder": "0",
+  "description": "Я сделал Intervision, чтобы человеку было проще понять, с чем можно обратиться к психологу и как вообще проходит первая встреча. На сайте можно посмотреть схему, полистать кейсы и выбрать специалиста и время прямо в его карточке. По дизайну я взял чёрный фон, крупный текст и плавные анимации, чтобы взгляд цеплялся за нужное. Для бизнеса смысл в том, что сайт заранее отвечает на частые вопросы и сокращает путь до записи. С клиентом мы по ходу работы обсуждали, что работает, а что мешает, и докручивали детали вроде скорости листания и поведения карточек.",
+  "descriptionHeading": "Лендинг",
+  "section": "llm",
+  "backgroundColor": "#000000",
+  "textColor": "#e5e5ea",
+  "gallery": [],
+  "shots": [],
+  "features": []
  }
 ];
 window.CATS=[];
