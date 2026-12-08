@@ -339,34 +339,6 @@ window.CUSTOM=[
   "features": []
  },
  {
-  "id": "design-template-2",
-  "name": "motion design p.1",
-  "type": "",
-  "created": "",
-  "stack": "",
-  "platforms": "",
-  "link": "",
-  "pwa": "",
-  "device": "phone",
-  "folder": "1",
-  "description": "Для разработки gif использовалась следующая связка: \n1. Покадровая генерация на chtgpt 5.6\n2. Генерация gif для каждого кадра через chtgpt 5.6\n3. Склейка через capcut\n4. Апскейл через claude opus",
-  "descriptionHeading": "lego man is work hard",
-  "section": "design",
-  "textColor": "#e9f53d",
-  "gallery": [
-   {
-    "src": "img/design-template-2/bd66ce85-603d-4ae2-99a2-3df461a104df.mp4",
-    "alt": "",
-    "file": 0,
-    "width": 1444,
-    "height": 1080
-   }
-  ],
-  "logo": "img/design-template-2/c8adc535-7202-4571-9e39-a53823a3e0ca.png",
-  "shots": [],
-  "features": []
- },
- {
   "id": "design-template-1",
   "name": "thinkinbrain - идейник",
   "type": "",
