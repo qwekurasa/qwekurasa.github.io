@@ -197,6 +197,127 @@ window.CUSTOM=[
   "features": []
  },
  {
+  "id": "design-template-1",
+  "name": "thinkinbrain - идейник",
+  "type": "",
+  "created": "",
+  "stack": "",
+  "platforms": "",
+  "link": "",
+  "pwa": "",
+  "device": "phone",
+  "folder": "1",
+  "description": "Thinkinbrain — идейник для мыслей, которые приходят в самый неожиданный момент. Открываешь приложение, записываешь идею в пару строк и возвращаешься к ней позже, когда есть время её развить. Разрабатывал приложения для максимального удобства при записи текста. Есть возможность записать текст с помощью микрофона. Так же проработано взаимодействие с человеком через визуальную составляющую.",
+  "descriptionHeading": "",
+  "section": "design",
+  "backgroundColor": "#000000",
+  "titleColor": "#ffffff",
+  "descriptionColor": "#363636",
+  "gallery": [
+   {
+    "src": "img/design-template-1/aff0d86a-08ba-4af7-97dd-05a1da0585a2.gif",
+    "alt": "",
+    "file": 0,
+    "width": 448,
+    "height": 448
+   },
+   {
+    "src": "img/design-template-1/f34c6efd-a2f6-4e93-a653-80146479276f.png",
+    "alt": "",
+    "file": 0,
+    "width": 1254,
+    "height": 1254
+   },
+   {
+    "src": "img/design-template-1/1qe4p8zf.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   },
+   {
+    "src": "img/design-template-1/qlv0txjg.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   },
+   {
+    "src": "img/design-template-1/6x3mcpdv.gif",
+    "alt": "",
+    "file": 0,
+    "width": 900,
+    "height": 900
+   }
+  ],
+  "logo": "img/design-template-1/34311c39-e8b8-40dc-aa8c-c5ebb6bd9f83.png",
+  "shots": [],
+  "features": []
+ },
+ {
+  "id": "mwyvjapn",
+  "name": "motion design p.2",
+  "type": "",
+  "created": "",
+  "stack": "",
+  "platforms": "",
+  "link": "",
+  "pwa": "",
+  "device": "phone",
+  "folder": "1",
+  "description": "Генерация реалистичных людей с помощью модели nano banano pro. \nРеференс - фото одежды. Анимации для проекта магазина одежды - https://t.me/temptstore",
+  "descriptionHeading": "tempt",
+  "section": "design",
+  "backgroundColor": "#ffffff",
+  "textColor": "#4a4a4a",
+  "gallery": [
+   {
+    "src": "img/mwyvjapn/4bc374b1-6b9d-4430-8eb0-cdb4c9c6d62e.mp4",
+    "alt": "",
+    "file": 0,
+    "width": 720,
+    "height": 1280
+   },
+   {
+    "src": "img/mwyvjapn/a77708e3-015e-4936-8415-5889e2491b87.jpg",
+    "alt": "",
+    "file": 0,
+    "width": 1024,
+    "height": 1024
+   },
+   {
+    "src": "img/mwyvjapn/324e5d37-92b0-4389-b1fd-40899f559945.jpg",
+    "alt": "",
+    "file": 0,
+    "width": 1024,
+    "height": 1024
+   },
+   {
+    "src": "img/mwyvjapn/32a55662-2de0-46c1-835f-c3ec49e3e878.jpg",
+    "alt": "",
+    "file": 0,
+    "width": 1280,
+    "height": 1280
+   },
+   {
+    "src": "img/mwyvjapn/fd458290-8ddf-4736-9fce-3dca376f8706.jpg",
+    "alt": "",
+    "file": 0,
+    "width": 1280,
+    "height": 1280
+   },
+   {
+    "src": "img/mwyvjapn/af0937d2-3e4e-4101-8459-b84498d90419.jpg",
+    "alt": "",
+    "file": 0,
+    "width": 1280,
+    "height": 1280
+   }
+  ],
+  "shots": [],
+  "features": []
+ },
+ {
   "id": "mxcaptoo",
   "name": "intervision - landing p.1",
   "type": "",
@@ -272,127 +393,6 @@ window.CUSTOM=[
    }
   ],
   "logo": "img/mwxlqje2/2119e819-0362-4259-b3f3-8afcbfff0014.png",
-  "shots": [],
-  "features": []
- },
- {
-  "id": "mwyvjapn",
-  "name": "motion design p.2",
-  "type": "",
-  "created": "",
-  "stack": "",
-  "platforms": "",
-  "link": "",
-  "pwa": "",
-  "device": "phone",
-  "folder": "1",
-  "description": "Генерация реалистичных людей с помощью модели nano banano pro. \nРеференс - фото одежды. Анимации для проекта магазина одежды - https://t.me/temptstore",
-  "descriptionHeading": "tempt",
-  "section": "design",
-  "backgroundColor": "#ffffff",
-  "textColor": "#4a4a4a",
-  "gallery": [
-   {
-    "src": "img/mwyvjapn/4bc374b1-6b9d-4430-8eb0-cdb4c9c6d62e.mp4",
-    "alt": "",
-    "file": 0,
-    "width": 720,
-    "height": 1280
-   },
-   {
-    "src": "img/mwyvjapn/a77708e3-015e-4936-8415-5889e2491b87.jpg",
-    "alt": "",
-    "file": 0,
-    "width": 1024,
-    "height": 1024
-   },
-   {
-    "src": "img/mwyvjapn/324e5d37-92b0-4389-b1fd-40899f559945.jpg",
-    "alt": "",
-    "file": 0,
-    "width": 1024,
-    "height": 1024
-   },
-   {
-    "src": "img/mwyvjapn/32a55662-2de0-46c1-835f-c3ec49e3e878.jpg",
-    "alt": "",
-    "file": 0,
-    "width": 1280,
-    "height": 1280
-   },
-   {
-    "src": "img/mwyvjapn/fd458290-8ddf-4736-9fce-3dca376f8706.jpg",
-    "alt": "",
-    "file": 0,
-    "width": 1280,
-    "height": 1280
-   },
-   {
-    "src": "img/mwyvjapn/af0937d2-3e4e-4101-8459-b84498d90419.jpg",
-    "alt": "",
-    "file": 0,
-    "width": 1280,
-    "height": 1280
-   }
-  ],
-  "shots": [],
-  "features": []
- },
- {
-  "id": "design-template-1",
-  "name": "thinkinbrain - идейник",
-  "type": "",
-  "created": "",
-  "stack": "",
-  "platforms": "",
-  "link": "",
-  "pwa": "",
-  "device": "phone",
-  "folder": "1",
-  "description": "Thinkinbrain — идейник для мыслей, которые приходят в самый неожиданный момент. Открываешь приложение, записываешь идею в пару строк и возвращаешься к ней позже, когда есть время её развить. Разрабатывал приложения для максимального удобства при записи текста. Есть возможность записать текст с помощью микрофона. Так же проработано взаимодействие с человеком через визуальную составляющую.",
-  "descriptionHeading": "",
-  "section": "design",
-  "backgroundColor": "#000000",
-  "titleColor": "#ffffff",
-  "descriptionColor": "#363636",
-  "gallery": [
-   {
-    "src": "img/design-template-1/aff0d86a-08ba-4af7-97dd-05a1da0585a2.gif",
-    "alt": "",
-    "file": 0,
-    "width": 448,
-    "height": 448
-   },
-   {
-    "src": "img/design-template-1/f34c6efd-a2f6-4e93-a653-80146479276f.png",
-    "alt": "",
-    "file": 0,
-    "width": 1254,
-    "height": 1254
-   },
-   {
-    "src": "img/design-template-1/1qe4p8zf.gif",
-    "alt": "",
-    "file": 0,
-    "width": 900,
-    "height": 900
-   },
-   {
-    "src": "img/design-template-1/qlv0txjg.gif",
-    "alt": "",
-    "file": 0,
-    "width": 900,
-    "height": 900
-   },
-   {
-    "src": "img/design-template-1/6x3mcpdv.gif",
-    "alt": "",
-    "file": 0,
-    "width": 900,
-    "height": 900
-   }
-  ],
-  "logo": "img/design-template-1/34311c39-e8b8-40dc-aa8c-c5ebb6bd9f83.png",
   "shots": [],
   "features": []
  },
