@@ -106,15 +106,41 @@ dialog form{position:sticky;bottom:-20px;background:#1b1b1b;padding:10px 0 16px}
 dialog button{margin:0}
 }
 @media(max-width:380px){article,.wide,.model{padding:15px}.kpi small{font-size:12px}.plan .row small{font-size:14px}.hero h1{letter-spacing:-.04em}}
+
+:root{--accent:#65caa3;--line:#303030;--muted:#b2b2b2;background:#171717}
+body{max-width:1480px;padding:0 32px 0 232px}
+header{background:#101010;position:fixed;left:max(0px,calc(50vw - 740px));top:0;width:202px;height:100dvh;padding:24px 12px;flex-direction:column;align-items:stretch;justify-content:flex-start;border:0;border-right:1px solid #252525}
+.brand{font-size:18px;padding:0 10px 24px}.brand svg{width:21px}
+nav{display:grid;gap:4px}nav a,.toolbar,.toolbar span,.toolbar small{display:flex;align-items:center;gap:10px}
+nav a{font-size:13px;border-radius:5px;padding:11px 12px;color:#bdbdbd}nav a:hover,nav a.active{background:#242424;color:#fff}
+.toolbar{height:64px;justify-content:space-between;border-bottom:1px solid var(--line);font-size:14px}.toolbar small{font-size:12px;background:#232323;padding:6px 10px;border-radius:5px}
+.hero{padding:30px 0;gap:5%}.hero h1{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.03em;margin:12px 0}.hero p{font-size:15px}.label{letter-spacing:1px;color:#aaa}.actions{margin-top:20px}
+.primary{background:#125ac9;color:white;font-size:13px;border-radius:5px}.primary:hover{background:#176de9}
+article,.wide,.model,dialog{background:#1e1e1e;border-color:#292929;border-radius:8px;padding:22px}
+.pair{gap:12px}h2{font-size:20px}.big{font-size:38px}.plan{padding:4px 0 4px 10%}.plan p{font-size:14px}.plan .row{margin:8px 0}#staff{margin:14px 0 8px}#staff svg{max-height:28px}
+.tab{background:#141414;border-radius:6px}.tab button[aria-pressed=true]{background:#2d2d2d;border-radius:4px}.entry b{color:#fafafa}
+.trend{position:relative;height:130px;margin:26px 0 38px;background:repeating-linear-gradient(to top,#303030 0 1px,transparent 1px 33.333%)}.trend svg,.plot{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;background:none}
+.plot{display:block}.plot button,.plot button[aria-pressed=true]{position:absolute;left:var(--x);bottom:var(--height);transform:translate(-50%,50%);width:44px;height:44px;background:transparent;overflow:visible}
+.plot button:first-child{--x:10%}.plot button:nth-child(2){--x:50%}.plot button:last-child{--x:90%}
+.plot button:before{content:"";width:7px;height:7px;border-radius:50%;border:2px solid #52a9ff;background:#1e1e1e}
+.plot button[aria-pressed=true]:before{background:white;box-shadow:0 0 0 5px #2787ff33}
+.plot b{bottom:calc(50% + 10px)}.plot span{top:calc(50% + 130px * var(--y) + 7px)}
+.plot button:first-child{--y:.46}.plot button:nth-child(2){--y:.635}.plot button:last-child{--y:.88}
+.plot button[aria-pressed=true] span{color:#77baff}
+.track{background:#323232}.track i{background:#419f82}.bar:last-child i{background:#63c69f}
+#steps .bar:first-child i{background:#878787}
+#people{accent-color:#4b9af6}.model{margin-top:12px}dialog form{background:#1e1e1e}
+@media(max-width:1050px){body{padding:0 22px}header{position:static;width:auto;height:64px;background:none;border:0;padding:0;flex-direction:row;align-items:center;justify-content:space-between}.brand{padding:0}nav{display:flex}.toolbar{height:48px;border-top:1px solid var(--line)}}
+@media(max-width:740px){body{padding:0 15px}header{height:56px}nav{display:none}.toolbar{height:auto;position:absolute;right:15px;top:14px;border:none}.toolbar span{display:none}.toolbar small{font-size:11px;gap:6px;padding:5px 7px}.hero{padding:18px 0;gap:16px;border-top:1px solid var(--line)}.hero h1{font-size:26px}.plan{padding:14px 0 0}.actions{margin-top:16px}.actions a{padding:10px 0}.plan .big{font-size:34px}.plan p{margin:8px 0 0}.hero p{font-size:14px}article,.wide,.model,dialog{padding:16px}h2{font-size:19px}.kpi small{font-size:12px}.speed .big{font-size:34px}.trend{margin-top:30px}dialog form{bottom:-16px}}
 </style></head>
 <body id="top">
 <header><div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><path d="M1 24V2h5l14 14V2h5v22h-5L6 10v14z"/></svg>NovaSkill</div>
-<nav><a href="#flow">Поток и ответы</a><a href="#sales">Воронка</a><a href="#model">Расчёт штата</a></nav><small>Июнь — август 2026</small></header>
-<main>
+<nav><a href="#top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Обзор</a><a href="#flow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5m0 14h18M6 14l5-6 4 3 6-7"/></svg>Поток и ответы</a><a href="#sales"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20M5 10h14M8 15h8M11 20h2"/></svg>Воронка</a><a href="#model"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 3 0 7m1 4q4 1 3 6"/></svg>Расчёт штата</a></nav></header>
+<main><div class="toolbar"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg> Аналитика продаж</span><small><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg> Июнь — август 2026</small></div>
 <section class="hero">
 <div><div class="label">Собственный отдел продаж</div>
-<h1>Начать переход<br>с вечерней смены</h1>
-<p>С 18:30 до 22:30 приходит 64% контактов. Подрядчик отвечает за 15 минут лишь в 6% случаев. Сначала передадим своей команде горячие заявки в эти часы.</p>
+<h1>Начать с вечерней смены</h1>
+<p>С 18:30 до 22:30 приходит 64% контактов. За 15 минут ответ получают лишь 6%. Предлагаем начать с обработки горячих заявок в эти часы.</p>
 <div class="actions"><button class="primary" onclick="document.querySelector('dialog').showModal()">Показать рекомендацию</button><a href="#model">Проверить расчёт ↓</a></div></div>
 <div class="plan"><div class="label">При полном переходе · 5/2</div>
 <div class="row"><span class="big">12</span><small>менеджеров в штате</small></div>
@@ -127,7 +153,7 @@ dialog button{margin:0}
 <div class="tab" id="month" role="group" aria-label="Месяц"><button>Июнь</button><button>Июль</button><button>Август</button></div>
 <div class="daily">В среднем за день</div><div class="kpi" aria-live="polite"><div><small>Тёплых контактов</small><strong id="warm"></strong></div><div><small>Горячих заявок</small><strong id="hot"></strong></div></div>
 <small>Новые тёплые контакты за день</small>
-<div class="plot" id="plot" role="group" aria-label="Динамика тёплых контактов"><button style="--height:46%"><b>92</b><span>Июнь</span></button><button style="--height:63.5%"><b>127</b><span>Июль</span></button><button style="--height:88%"><b>176</b><span>Август</span></button></div>
+<div class="trend"><svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#378df1" stop-opacity=".28"/><stop offset="1" stop-color="#378df1" stop-opacity="0"/></linearGradient></defs><path d="M10 108L50 73L90 24V200H10Z" fill="url(#area)"/><path d="M10 108L50 73L90 24" stroke="#52a9ff" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/></svg><div class="plot" id="plot" role="group" aria-label="Динамика тёплых контактов"><button style="--height:46%"><b>92</b><span>Июнь</span></button><button style="--height:63.5%"><b>127</b><span>Июль</span></button><button style="--height:88%"><b>176</b><span>Август</span></button></div></div>
 <p id="ratio"></p>
 <details><summary>Что происходит в дни запуска</summary><p>Пик обычно длится два дня. В среднем за день живого запуска приходят 420 новых контактов. Дневные максимумы — 690 контактов и 86 горячих заявок.</p></details></article>
 <article><div class="label">02　Работа подрядчика</div><h2>Как долго ждут первого ответа?</h2>
@@ -208,4 +234,15 @@ function adjust(delta){
 $('minus').onclick=()=>adjust(-1)
 $('plus').onclick=()=>adjust(1)
 $('people').oninput()
+if(document.querySelectorAll){
+ const links=[...document.querySelectorAll('nav a')]
+ function highlight(){
+  let current=0
+  links.forEach((a,i)=>{if(document.querySelector(a.hash).getBoundingClientRect().top<=50)current=i})
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)current=3
+  if(location.hash==='#sales' && Math.abs(document.querySelector('#sales').getBoundingClientRect().top-20)<5)current=2
+  links.forEach((a,i)=>a.classList.toggle('active',i===current))
+ }
+ addEventListener('scroll',highlight);addEventListener('hashchange',highlight);highlight()
+}
 </script></body></html>
