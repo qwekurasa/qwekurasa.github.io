@@ -15,6 +15,22 @@
  doll.setAttribute('aria-describedby',hint.id);
  for(const [key,value] of Object.entries({'camera-controls':'','disable-pan':'','disable-tap':'','camera-orbit':'0deg 90deg auto','field-of-view':'30deg','interaction-prompt':'none','environment-image':'neutral','exposure':'1','shadow-intensity':'0','loading':'eager'}))doll.setAttribute(key,value);
  wrap.append(doll);
+ const fir=document.createElement('model-viewer');
+ fir.id='clayFir';
+ fir.setAttribute('alt','Ёлочка с полосатым носом и золотой звездой');
+ fir.setAttribute('src','clay-fir.glb');
+ for(const [name,value] of Object.entries({
+  'camera-controls':'','disable-pan':'','disable-zoom':'','disable-tap':'',
+  'camera-orbit':'0deg 86deg auto','field-of-view':'28deg',
+  'interaction-prompt':'none','rotation-per-second':'13deg',
+  'auto-rotate-delay':'1800','environment-image':'neutral','exposure':'.86'
+ }))fir.setAttribute(name,value);
+ fir.addEventListener('load',()=>{fir.dataset.surfaceReady='true';});
+ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+ const rotateFir=()=>fir.toggleAttribute('auto-rotate',!motionPreference.matches);
+ motionPreference.addEventListener('change',rotateFir);
+ rotateFir();
+ wrap.append(fir);
  doll.addEventListener('load',()=>{doll.model.materials.forEach(m=>{m.pbrMetallicRoughness.setMetallicFactor(0);m.pbrMetallicRoughness.setRoughnessFactor(.85);});doll.exposure=1.3;import('./doll-motion.js?v=3').then(m=>m.start(doll,card)).catch(()=>{doll.dataset.surfaceReady='true';});});
  const style=document.createElement('style');style.textContent=`
  #map.home-3d{touch-action:auto;background:#fff}
@@ -22,6 +38,16 @@
  .home-model model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;touch-action:pan-y;outline:none}
  .home-model model-viewer:not([data-surface-ready]){visibility:hidden}
  .home-model #deskModel{position:absolute;left:22%;width:78%;height:100%}
+ .home-model #clayFir{position:absolute;left:91%;width:24%;height:50%;top:30%;--progress-bar-height:0}
+ @media(max-width:1500px){
+  .home-model #clayFir{left:85%;width:22%;height:42%;top:35%}
+ }
+ @media(max-width:1100px){
+  .home-model #clayFir{left:84%;width:23%;height:32%;top:58%}
+ }
+ @media(max-width:700px){
+  .home-model #clayFir{left:76%;width:24%;height:27%;top:67%}
+ }
  .home-model #artemDoll{position:absolute;left:0;top:23%;width:27%;height:clamp(15%,calc(50svh + 27% - 168px),58%)}
  .home-rotation-hint{position:absolute;top:72%;left:min(72%,calc(100% - 115px));transform:translateX(-50%);opacity:0;pointer-events:none;transition:none}
  .home-model:has(#deskModel[data-ready="true"]):has(model-viewer:focus-visible) .home-rotation-hint{opacity:1}
@@ -160,7 +186,7 @@
   if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<=7&&viewer.positionAndNormalFromPoint(e.clientX,e.clientY))openProjects();
  },true);
  viewer.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);press=null;},true);
- for(const model of [viewer,doll]){
+ for(const model of [viewer,doll,fir]){
   trackInteractionHint(model,hint,wrap,event=>viewer.dataset.ready==='true'&&model.dataset.surfaceReady&&!transitioning&&
    Boolean(model.positionAndNormalFromPoint(event.clientX,event.clientY)));
  }
