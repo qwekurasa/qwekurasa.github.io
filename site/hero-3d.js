@@ -15,6 +15,25 @@
  doll.setAttribute('aria-describedby',hint.id);
  for(const [key,value] of Object.entries({'camera-controls':'','disable-pan':'','disable-tap':'','camera-orbit':'0deg 90deg auto','field-of-view':'30deg','interaction-prompt':'none','environment-image':'neutral','exposure':'1','shadow-intensity':'0','loading':'eager'}))doll.setAttribute(key,value);
  wrap.append(doll);
+ doll.setAttribute('alt','Артём Терехов. Нажмите, чтобы открыть резюме');
+ doll.tabIndex=0;
+ let dollPress=null;
+ doll.addEventListener('pointerdown',event=>{
+  dollPress=event.isPrimary&&event.button===0&&doll.positionAndNormalFromPoint(event.clientX,event.clientY)
+   ? {id:event.pointerId,x:event.clientX,y:event.clientY}:null;
+ },true);
+ doll.addEventListener('pointermove',event=>{
+  if(dollPress&&Math.hypot(event.clientX-dollPress.x,event.clientY-dollPress.y)>7)dollPress=null;
+ },true);
+ doll.addEventListener('pointercancel',()=>{dollPress=null;},true);
+ doll.addEventListener('pointerup',event=>{
+  const start=dollPress;
+  dollPress=null;
+  if(start?.id===event.pointerId&&!transitioning&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<=7)location.assign('./cv/');
+ },true);
+ doll.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();location.assign('./cv/');}
+ });
  doll.addEventListener('load',()=>{doll.model.materials.forEach(m=>{m.pbrMetallicRoughness.setMetallicFactor(0);m.pbrMetallicRoughness.setRoughnessFactor(.85);});doll.exposure=1.3;import('./doll-motion.js?v=3').then(m=>m.start(doll,card)).catch(()=>{doll.dataset.surfaceReady='true';});});
  const style=document.createElement('style');style.textContent=`
  #map.home-3d{touch-action:auto;background:#fff}
@@ -161,6 +180,9 @@
  },true);
  viewer.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);press=null;},true);
  for(const model of [viewer,doll]){
+  model.addEventListener('pointerenter',()=>{
+   hint.querySelector('.hint-mouse').textContent=model===doll?'Нажмите, чтобы открыть резюме':'Потяните модель для поворота';
+  });
   trackInteractionHint(model,hint,wrap,event=>viewer.dataset.ready==='true'&&model.dataset.surfaceReady&&!transitioning&&
    Boolean(model.positionAndNormalFromPoint(event.clientX,event.clientY)));
  }
