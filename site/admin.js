@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s);
 const {labels:sectionLabels,sectionOf}=window.ProjectSections;
 $('#f-section').replaceChildren(...Object.entries(sectionLabels).map(([key,label])=>new Option(label,key)));
+let experience=[];
 let token='',savedProjectsSha='',cats=[],list=[],removed=[],pending=[],edit=null,dirty=false;
 let draftBase='',draftWrite=Promise.resolve(),draftSaved=true,draftConflict=false;
 const esc=v=>String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
@@ -50,10 +51,12 @@ async function checkAccount(credential){
 async function loadData(){
   const file=await github(githubRepo+'/contents/'+projectsPath);
   const source=new TextDecoder().decode(Uint8Array.from(atob(file.content),char=>char.charCodeAt(0)));
-  const fields=/^\s*window\.CUSTOM\s*=\s*([\s\S]*?);\s*(?:window\.CATS\s*=\s*([\s\S]*?);\s*)?$/.exec(source);
+  const fields=/^\s*window\.CUSTOM\s*=\s*([\s\S]*?);\s*(?:window\.CATS\s*=\s*([\s\S]*?);\s*)?(?:window\.EXPERIENCE\s*=\s*([\s\S]*?);\s*)?$/.exec(source);
   if(!fields)throw new Error('Не удалось прочитать проекты из GitHub.');
   const projects=JSON.parse(fields[1]),categories=fields[2]?JSON.parse(fields[2]):[];
   if(!Array.isArray(projects)||!Array.isArray(categories))throw new Error('Некорректные данные проектов.');
+  experience=fields[3]?JSON.parse(fields[3]):window.cvDefaults;
+  if(!Array.isArray(experience))throw new Error('Не удалось прочитать опыт работы.');
   savedProjectsSha=file.sha;
   list=projects;
   cats=categories;
@@ -146,6 +149,7 @@ async function restoreDraft(){
   catch{return;}
   if(!draft)return;
   ({list,cats,removed,pending}=draft);
+  experience=draft.experience??experience;
   draftBase=draft.base;
   draftConflict=draftBase!==savedProjectsSha;
   for(const project of list){
@@ -163,7 +167,7 @@ function mark(){
   showDraftStatus();
   $('#bmsg').textContent='Сохраняю черновик…';
   const withoutPreview=({preview,...media})=>media;
-  const snapshot=structuredClone({base:draftBase,cats,removed,pending,list:list.map(project=>({
+  const snapshot=structuredClone({base:draftBase,experience,cats,removed,pending,list:list.map(project=>({
     ...project,shots:(project.shots||[]).map(withoutPreview),gallery:(project.gallery||[]).map(withoutPreview),
     logo:typeof project.logo==='object'&&project.logo?withoutPreview(project.logo):project.logo,
     landingMedia:project.landingMedia?withoutPreview(project.landingMedia):undefined
@@ -571,7 +575,7 @@ async function saveWithContentsApi(projectFile,projectSha,media){
 }
 
 async function commitProjects(projects,files){
-  const content='window.CUSTOM='+JSON.stringify(projects,null,1)+';\nwindow.CATS='+JSON.stringify(cats)+';\n';
+  const content='window.CUSTOM='+JSON.stringify(projects,null,1)+';\nwindow.CATS='+JSON.stringify(cats)+';\nwindow.EXPERIENCE='+JSON.stringify(experience)+';\n';
   const contentBlob=new Blob([content]);
   const newProjectsSha=await gitBlobSha(contentBlob);
   const ref=await github(githubRepo+'/git/ref/heads/main');
@@ -669,3 +673,44 @@ addEventListener('beforeunload',e=>{if(busy||!draftSaved)e.preventDefault()});
 window.AdminDevice.load().then(savedToken=>{
   if(savedToken&&!token&&!$('#pw').value)login(savedToken);
 }).catch(()=>{});
+
+const experienceEditor = $('#experience-editor');
+const jobList = $('#jobs');
+
+function jobRow(job = {}) {
+  const row = $('#job-template').content.firstElementChild.cloneNode(true);
+  for (const field of row.querySelectorAll('[name]')) field.value = job[field.name] || '';
+  return row;
+}
+
+$('#open-experience').onclick = () => {
+  jobList.replaceChildren(...experience.map(jobRow));
+  experienceEditor.showModal();
+  experienceEditor.scrollTop = 0;
+};
+$('#close-experience').onclick = () => experienceEditor.close();
+$('#add-job').onclick = () => {
+  const row = jobRow();
+  jobList.prepend(row);
+  row.querySelector('input').focus();
+  experienceEditor.scrollTop = 0;
+};
+jobList.onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const row = button.closest('section');
+  const action = button.dataset.action;
+  if (action === 'remove') row.remove();
+  if (action === 'up' && row.previousElementSibling) row.previousElementSibling.before(row);
+  if (action === 'down' && row.nextElementSibling) row.nextElementSibling.after(row);
+};
+$('#experience-form').onsubmit = event => {
+  event.preventDefault();
+  experience = [...jobList.children].map(row => ({
+    title: row.querySelector('[name=title]').value.trim(),
+    period: row.querySelector('[name=period]').value.trim(),
+    description: row.querySelector('[name=description]').value.trim()
+  }));
+  mark();
+  experienceEditor.close();
+};

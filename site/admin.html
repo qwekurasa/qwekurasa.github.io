@@ -88,6 +88,9 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 .logo-preview{width:44px;height:44px;object-fit:contain;background:#000;border-radius:5px}
 #gallery .item :is(img,video){width:100%;aspect-ratio:1.35;object-fit:contain;background:#090909}
 .stats-window{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:auto;color:var(--fg)}
+#experience-editor{width:min(580px,calc(100vw - 24px))}
+#jobs section{border-bottom:1px solid #333}
+#experience-form>.row{position:sticky;bottom:0;background:#19191b}
 .stats-window::backdrop{background:#000b}
 .stats-window .tab{display:flex;align-items:center;justify-content:space-between}
 .stats-window .tab button{padding:0 6px}
@@ -113,7 +116,7 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 <div id="app" hidden>
   <section class="win"><h2 class="tab">Projects Browser</h2>
     <div class="pad"><p class="note">Стрелками можно менять порядок проектов внутри разделов.</p>
-    <div class="row"><button id="add">+ Новый проект</button><button class="ghost" id="open-stats" aria-haspopup="dialog">Посещения</button><button class="ghost" id="replace-token" aria-expanded="false">Заменить токен</button><button class="ghost" id="logout">Выйти и забыть токен</button></div>
+    <div class="row"><button id="add">+ Новый проект</button><button class="ghost" id="open-experience" aria-haspopup="dialog">Опыт</button><button class="ghost" id="open-stats" aria-haspopup="dialog">Посещения</button><button class="ghost" id="replace-token" aria-expanded="false">Заменить токен</button><button class="ghost" id="logout">Выйти и забыть токен</button></div>
     <div id="token-editor" hidden>
       <label><span>Новый токен GitHub</span><input type="password" id="new-token" autocomplete="off" spellcheck="false"></label>
       <button id="save-token">Сохранить токен</button>
@@ -186,6 +189,21 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 </div>
 </main>
 
+<dialog id="experience-editor" class="win stats-window" aria-labelledby="experience-title">
+  <h2 class="tab"><span id="experience-title">Резюме · Опыт</span><button class="ghost" id="close-experience" aria-label="Закрыть">×</button></h2>
+  <form id="experience-form">
+    <div id="jobs"></div>
+    <div class="pad row"><button type="button" class="ghost" id="add-job">+ Добавить опыт</button><button type="submit">В черновик</button></div>
+  </form>
+</dialog>
+<template id="job-template">
+  <section class="pad">
+    <label><span>Компания и должность</span><input name="title" required pattern=".*\S.*" placeholder="Компания · Дизайнер"></label>
+    <label><span>Период работы</span><input name="period" placeholder="Март 2025 — настоящее время"></label>
+    <label><span>Описание</span><textarea name="description" rows="4"></textarea></label>
+    <div class="row"><button type="button" class="ghost" data-action="up" aria-label="Выше">↑</button><button type="button" class="ghost" data-action="down" aria-label="Ниже">↓</button><button type="button" class="ghost" data-action="remove">Удалить</button></div>
+  </section>
+</template>
 <dialog id="visit-stats" class="win stats-window" aria-labelledby="stats-title">
   <h2 class="tab"><span id="stats-title">Посещения</span><button class="ghost" id="close-stats" aria-label="Закрыть" autofocus>×</button></h2>
   <div class="pad">
@@ -209,7 +227,8 @@ button.dark{background:#f2f2f7;color:#000;border-color:#f2f2f7}
 <script src="gallery-media.js?v=2"></script>
 <script src="project-sections.js?v=2"></script>
 <script src="admin-device.js?v=3"></script>
-<script src="admin.js?v=11"></script>
+<script src="cv/defaults.js"></script>
+<script src="admin.js?v=12"></script>
 <script src="admin-stats.js?v=3"></script>
 </body>
 </html>

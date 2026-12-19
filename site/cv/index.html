@@ -8,6 +8,10 @@
 <script type="module" src="../model-viewer.min.js"></script>
 <style>
 *{box-sizing:border-box}
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+article{overflow-wrap:anywhere}
 body{margin:0;background:#000;color:#aaa;font:clamp(13px,1vw,17px)/1.25 Arial,sans-serif;letter-spacing:-.02em}
 main{padding:1.45vw;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.8em 1.4vw;align-items:start}
 h1,h2,h3,p{font:inherit;margin:0}
@@ -18,17 +22,17 @@ article+article{margin-top:1.25em}
 time{display:block;color:#888;margin-bottom:.3em}
 a{color:inherit;text-underline-offset:.16em}
 a:hover,a:focus-visible{color:#eee}
-nav{position:absolute;right:1.45vw;top:1.45vw;text-align:right}
-nav a{display:block;margin-top:1em}
+
+
 model-viewer{position:absolute;left:50.7vw;top:1.45vw;width:15vw;height:21vw;filter:grayscale(1);--poster-color:transparent;--progress-bar-height:0}
 @media(max-width:850px){
  main{padding:20px;grid-template-columns:26% 1fr;gap:24px 12px}
- header{grid-column:1/-1;min-height:180px;padding-top:48px}
+ header{grid-column:1/-1;min-height:180px;padding-top:12px}
  .copy{grid-column:2}
  .intro{grid-column:1/-1}
- nav{top:20px;right:20px;left:20px;display:flex;justify-content:space-between}
- nav a{margin:0}
- model-viewer{left:auto;right:5%;top:48px;width:33%;height:160px}
+
+
+ model-viewer{left:auto;right:5%;top:18px;width:33%;height:160px}
  body{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 }
 </style>
@@ -38,32 +42,39 @@ model-viewer{position:absolute;left:50.7vw;top:1.45vw;width:15vw;height:21vw;fil
  <header><h1>Артём Терехов</h1>Графический дизайнер<br>Москва</header>
  <p class="copy intro">С 2020 года занимаюсь графическим и веб-дизайном. Проектирую сайты, лендинги и интерфейсы приложений, создаю айдентику и упаковку. Веду проекты от первой идеи до запуска. Использую языковые модели для анализа информации, поиска идей и автоматизации повторяющихся задач.</p>
  <model-viewer src="../artem-doll.glb" alt="Вращающаяся фигурка Артёма" auto-rotate auto-rotate-delay="0" rotation-per-second="16deg" camera-orbit="0deg 86deg auto" environment-image="neutral" exposure="1.3" interaction-prompt="none" loading="eager"></model-viewer>
- <nav>2026<a href="../#map">← На главную</a></nav>
+
  <h2>Образование</h2>
  <p class="copy">2021 · ДКИТ<br>Информационные системы и комплексы<br>Среднее специальное</p>
  <h2>Сферы практики</h2>
  <p class="copy">Графический дизайн<br>Веб-дизайн и интерфейсы<br>Дизайн одежды и упаковки</p>
- <h2>Опыт</h2>
- <div class="copy">
-  <article><h3>Фриланс · Дизайнер</h3><time>Февраль 2020 — настоящее время</time>
-  <p>Основал бренд одежды в сфере Web3. Спроектировал сайт в Figma и собрал его на Tilda. Разработал фирменный стиль Telegram-канала о доставке товаров из Китая. Придумывал концепции коллабораций для парфюмерного бренда.</p></article>
-  <article><h3>outsolc.lub · Дизайнер одежды</h3><time>Январь 2025 — настоящее время</time>
-  <p>Создаю бренд одежды в тематике Web3 с нуля.</p></article>
-  <article><h3>shermadini · Графический дизайнер</h3><time>Сентябрь 2024 — апрель 2025</time>
-  <p>Занимался продуктовым дизайном для парфюмерного магазина.</p></article>
-  <article><h3>АльфаСтрахование · Специалист технической поддержки</h3><time>Декабрь 2025 — настоящее время</time>
-  <p>Консультирую клиентов по страховым продуктам и помогаю решать технические проблемы.</p></article>
-  <article><h3>Яндекс · Специалист технической поддержки</h3><time>Май 2021 — октябрь 2025</time>
-  <p>Работал на линии голосовой поддержки водителей.</p></article>
- </div>
+ <h2 id="experience-title">Опыт</h2>
+ <div class="copy" id="experience"></div>
  <h2>Инструменты</h2>
  <p class="copy">Figma, Adobe Photoshop, Adobe Illustrator<br>Tilda, HTML, CSS, Claude</p>
  <h2>Формат работы</h2><p class="copy">Полная занятость, удалённо или в гибридном формате</p>
- <h2>Портфолио</h2><p class="copy"><a href="../#index">Все проекты ↗</a></p>
+ <h2>Портфолио</h2><p class="copy"><a href="../#index">Все проекты ↗</a><br><a href="../#map">На главную ↗</a></p>
  <h2>Контакты</h2>
  <p class="copy"><a href="mailto:terechov71@gmail.com">terechov71@gmail.com</a><br><a href="https://t.me/qwekurasa">Telegram ↗</a><br><a href="https://www.instagram.com/qwekurasa/">Instagram ↗</a></p>
 </main>
+<script src="defaults.js"></script>
+<script src="../projects.js"></script>
 <script>
+const experience = document.getElementById('experience');
+const jobs = window.EXPERIENCE ?? window.cvDefaults;
+if (!jobs.length) {
+  experience.hidden = true;
+  document.getElementById('experience-title').hidden = true;
+}
+for (const job of jobs) {
+  const article = document.createElement('article');
+  for (const [tag, value] of [['h3', job.title], ['time', job.period], ['p', job.description]]) {
+    if (!value) continue;
+    const element = document.createElement(tag);
+    element.textContent = value;
+    article.append(element);
+  }
+  experience.append(article);
+}
 const portrait = document.querySelector('model-viewer');
 portrait.addEventListener('load', () => {
   for (const material of portrait.model.materials) {
